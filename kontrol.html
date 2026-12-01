@@ -106,7 +106,7 @@ table.res tr.tot td{border-top:2px solid var(--espresso);border-bottom:none;font
       </div>
     </div>
     <div class="legend">
-      <span class="dot" style="background:var(--gron)"></span>Grøn — mindre bemærkning<br>
+      <span class="dot" style="background:var(--gron)"></span>Grøn — i orden<br>
       <span class="dot" style="background:var(--gul)"></span>Gul — bemærkning der skal rettes<br>
       <span class="dot" style="background:var(--rod)"></span>Rød — alvorlig/kritisk afvigelse<br>
       <span class="dot" style="background:#8A7A68"></span>Ikke relevant — tælles ikke med<br>
@@ -140,15 +140,19 @@ table.res tr.tot td{border-top:2px solid var(--espresso);border-bottom:none;font
       <label class="fld" for="opsum">Samlet kommentar til afdelingen</label>
       <textarea id="opsum" rows="4" placeholder="Skrives med i mailen…"></textarea>
       <div style="height:10px"></div>
-      <label class="fld" for="sprog">Mailens sprog</label>
+      <label class="fld" for="sprog">Rapportens sprog</label>
       <select id="sprog" class="mb">
         <option value="begge">Dansk + English</option>
         <option value="da">Kun dansk</option>
         <option value="en">Only English</option>
       </select>
-      <button onclick="sendMail()">✉️ Send mail til afdeling</button>
+      <button onclick="sendRapport()">📎 Send rapport (PDF + mail)</button>
+      <div class="note" style="margin:6px 2px 0">Åbner del-menuen – vælg Outlook. Modtagerne kopieres automatisk, så du kun skal indsætte dem.</div>
       <div style="height:8px"></div>
-      <button class="ghost" onclick="kopierRapport()">📋 Kopiér rapport (hvis mailen er for lang)</button>
+      <div class="row">
+        <button class="ghost" onclick="sendResume()">✉️ Kun mail</button>
+        <button class="ghost" onclick="hentPDF()">⬇️ Hent PDF</button>
+      </div>
       <div class="note" id="kopiMsg"></div>
       <div style="height:8px"></div>
       <button class="ghost" onclick="nulstil()">Nulstil denne kontrol</button>
@@ -161,7 +165,7 @@ table.res tr.tot td{border-top:2px solid var(--espresso);border-bottom:none;font
 <div class="bar">
   <div class="sum" id="barSum"></div>
   <button class="small" onclick="setTab('res')">Resultat</button>
-  <button class="small" onclick="sendMail()">✉️ Mail</button>
+  <button class="small" onclick="sendRapport()">✉️ Mail</button>
 </div>
 <script>
 /* ============================================================
@@ -601,7 +605,7 @@ function renderResultat(){
   h += '<tr class="tot"><td>I ALT</td><td class="n">'+s[1]+'</td><td class="n">'+s[2]+'</td><td class="n">'+s[3]+'</td></tr>';
   $('resTab').innerHTML = h;
   $('resMeta').textContent = (s[0]+s[1]+s[2]+s[3]) + ' kontrolpunkter · ' + (s[4] ? s[4] + ' ikke relevant · ' : '')
-    + (s[1]+s[2]+s[3]) + ' bemærkninger · ' + ($('kontrollant').value || 'kontrollant ikke angivet');
+    + (s[2]+s[3]) + ' bemærkninger · ' + ($('kontrollant').value || 'kontrollant ikke angivet');
   $('resNote').textContent = 'Mailen sender kun ' + SEKNAVN[sek] + '. De andre lister gemmes og sendes hver for sig.';
   $('opsum').value = opsum;
   opdaterBar();
@@ -610,11 +614,11 @@ function renderResultat(){
 /* ---------- mail — kun den aktive kontrol ---------- */
 const TXT = {
   da: { titel:'KAISER KONTROL', afd:'Afdeling', dato:'Dato', kontr:'Kontrollant', res:'RESULTAT',
-        r:'RØD – rettes straks', g2:'GUL – rettes inden næste kontrol', g:'GRØN – mindre bemærkninger',
+        r:'RØD – rettes straks', g2:'GUL – rettes inden næste kontrol', g:'GRØN – i orden',
         omr:'KOMMENTARER PR. OMRÅDE', sam:'SAMLET KOMMENTAR', ingen:'✅ Ingen bemærkninger',
         note:'Punkterne er afvigelser fra kontrolpunktet.' },
   en: { titel:'KAISER INSPECTION', afd:'Location', dato:'Date', kontr:'Inspector', res:'RESULT',
-        r:'RED – fix immediately', g2:'YELLOW – fix before next inspection', g:'GREEN – minor remarks',
+        r:'RED – fix immediately', g2:'YELLOW – fix before next inspection', g:'GREEN – OK',
         omr:'COMMENTS PER AREA', sam:'OVERALL COMMENT', ingen:'✅ No findings',
         note:'Items listed are deviations from the check point. Written notes are shown as entered.' }
 };
@@ -640,75 +644,306 @@ function ekstraTekst(l){
   return ud;
 }
 
-function rapport(l){
-  const T = TXT[l], s = talAlt();
-  const ikon = {3:'🔴', 2:'🟡', 1:'🟢'};
-  const kopi = {3:T.r, 2:T.g2, 1:T.g};
-  let t = T.titel + ' · ' + $('afd').value.toUpperCase() + '\n'
-        + (l==='en' ? SEKNAVN_EN[sek] : SEKNAVN[sek]) + '\n'
-        + T.dato + ': ' + pen($('dato').value) + '  |  ' + T.kontr + ': ' + ($('kontrollant').value || '-') + '\n\n'
-        + T.res + '\n🔴 ' + s[3] + '   🟡 ' + s[2] + '   🟢 ' + s[1] + '\n' + LINJE + '\n';
-  let nogen = false;
-  [3,2,1].forEach(niv => {
-    let blok = '';
-    for(const omr in DATA[sek]){
-      DATA[sek][omr].forEach(g => g.q.forEach(q => {
-        const v = state[omr+'|'+g.t+'|'+q];
-        if(v && v.s === niv){
-          const sti = tr(omr,l) + (g.t !== omr && !omr.startsWith(g.t) ? ' › ' + tr(g.t,l) : '');
-          blok += '• ' + sti + ': ' + tr(q,l) + '\n' + (v.k && v.k.trim() ? '   ↳ ' + v.k.trim() + '\n' : '');
-        }
-      }));
-    }
-    if(blok){ nogen = true; t += '\n' + ikon[niv] + ' ' + kopi[niv] + '\n' + blok; }
-  });
-  if(!nogen) t += '\n' + T.ingen + '\n';
+const HW = {n:[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 761, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 761, 611, 761, 761, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 761, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500],
+ b:[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 761, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 761, 611, 761, 761, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 761, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556]};
 
-  let omrTxt = '';
-  for(const omr in DATA[sek]){
-    const k = ((state['omr|'+omr] || {k:''}).k || '').trim();
-    if(k) omrTxt += '• ' + tr(omr,l) + ': ' + k + '\n';
+/* ============================================================
+   PDF-RAPPORT — bygget direkte i appen, ingen eksterne biblioteker
+   ============================================================ */
+const PDFMAP = {'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'›':155,'‹':139};
+function pdfKode(ch){
+  if(PDFMAP[ch]) return PDFMAP[ch];
+  const c = ch.charCodeAt(0);
+  if(c >= 32 && c <= 255 && !(c >= 127 && c < 160)) return c;
+  return 63; // ?
+}
+function pdfBredde(str, fed, str2){
+  const t = fed ? HW.b : HW.n; let w = 0;
+  for(const ch of str){ const c = pdfKode(ch); w += t[c-32] || 556; }
+  return w * str2 / 1000;
+}
+function pdfStreng(str){
+  let o = '';
+  for(const ch of str){
+    const c = pdfKode(ch);
+    if(c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
+    else o += String.fromCharCode(c);
   }
-  if(omrTxt) t += '\n' + T.omr + '\n' + omrTxt;
-  t += ekstraTekst(l);
-  if(opsum.trim()) t += '\n' + T.sam + '\n' + opsum.trim() + '\n';
-  t += '\n' + T.note + '\n';
+  return '(' + o + ')';
+}
+function pdfOmbryd(tekst, maks, fed, str){
+  const ud = [];
+  String(tekst || '').split('\n').forEach(afsnit => {
+    let linje = '';
+    afsnit.split(' ').forEach(ord => {
+      const prøv = linje ? linje + ' ' + ord : ord;
+      if(pdfBredde(prøv, fed, str) <= maks || !linje) linje = prøv;
+      else { ud.push(linje); linje = ord; }
+    });
+    ud.push(linje);
+  });
+  return ud;
+}
+
+const FARVE = {
+  espresso:[.231,.165,.125], creme:[.98,.965,.937], linje:[.89,.85,.784], graa:[.541,.478,.408],
+  ink:[.169,.125,.094], hvid:[1,1,1], 3:[.878,.192,.192], 2:[.949,.761,0], 1:[0,.69,.314], 4:[.541,.478,.408]
+};
+const rgb = (c, s) => c.map(v => v.toFixed(3)).join(' ') + (s ? ' RG' : ' rg');
+
+function lavPDF(sprogListe){
+  const W = 595, H = 842, M = 42, BW = W - 2*M;
+  const sider = []; let ops = [], y = 0;
+  const ny = () => { ops = []; sider.push(ops); y = H - M; };
+  const plads = h => { if(y - h < M + 24) { ny(); return true; } return false; };
+  const tekst = (x, yy, s, str, fed, farve, font) =>
+    ops.push('BT /' + (font || (fed ? 'F2' : 'F1')) + ' ' + str + ' Tf ' + rgb(farve || FARVE.ink) + ' ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' Td ' + pdfStreng(s) + ' Tj ET');
+  const firkant = (x, yy, w, h, farve) => ops.push(rgb(farve) + ' ' + [x,yy,w,h].map(v=>v.toFixed(1)).join(' ') + ' re f');
+  const streg = (x1, y1, x2, farve) => ops.push(rgb(farve || FARVE.linje, true) + ' 0.6 w ' + x1 + ' ' + y1.toFixed(1) + ' m ' + x2 + ' ' + y1.toFixed(1) + ' l S');
+  const prik = (cx, cy, r, farve) => {
+    const k = 0.5523 * r;
+    ops.push(rgb(farve) + ' ' + [
+      (cx+r)+' '+cy+' m',
+      (cx+r)+' '+(cy+k)+' '+(cx+k)+' '+(cy+r)+' '+cx+' '+(cy+r)+' c',
+      (cx-k)+' '+(cy+r)+' '+(cx-r)+' '+(cy+k)+' '+(cx-r)+' '+cy+' c',
+      (cx-r)+' '+(cy-k)+' '+(cx-k)+' '+(cy-r)+' '+cx+' '+(cy-r)+' c',
+      (cx+k)+' '+(cy-r)+' '+(cx+r)+' '+(cy-k)+' '+(cx+r)+' '+cy+' c'
+    ].join(' ') + ' f');
+  };
+  const overskrift = s => {
+    plads(40); y -= 22;
+    tekst(M, y, s.toUpperCase(), 10.5, true, FARVE.espresso);
+    y -= 6; streg(M, y, W - M, FARVE.espresso); y -= 12;
+  };
+  const afsnitTekst = (s, str, fed, farve, x0, font) => {
+    const x = x0 || M;
+    pdfOmbryd(s, W - M - x, fed, str).forEach(l => { plads(str + 4); tekst(x, y - str, l, str, fed, farve, font); y -= str + 3.5; });
+  };
+
+  sprogListe.forEach(l => {
+    const T = TXT[l], P = PDFTXT[l], s = talAlt();
+    ny();
+    /* --- topbånd --- */
+    firkant(0, H - 96, W, 96, FARVE.espresso);
+    tekst(M, H - 46, P.titel, 20, true, FARVE.creme);
+    tekst(M, H - 66, $('afd').value + '  ·  ' + (l === 'en' ? SEKNAVN_EN[sek] : SEKNAVN[sek]), 11, false, FARVE.creme);
+    const d = pen($('dato').value);
+    tekst(W - M - pdfBredde(d, true, 11), H - 46, d, 11, true, FARVE.creme);
+    const k = T.kontr + ': ' + ($('kontrollant').value || '-');
+    tekst(W - M - pdfBredde(k, false, 9.5), H - 66, k, 9.5, false, FARVE.creme);
+    y = H - 96 - 22;
+
+    /* --- score-bokse --- */
+    const bw = (BW - 3*10) / 4, bh = 62;
+    [[3, P.rod], [2, P.gul], [1, P.gron], [4, P.na]].forEach(([niv, navn], i) => {
+      const x = M + i * (bw + 10);
+      firkant(x, y - bh, bw, bh, niv === 4 ? FARVE.creme : FARVE[niv]);
+      const tf = niv === 2 || niv === 4 ? FARVE.ink : FARVE.hvid;
+      const n = String(s[niv]);
+      tekst(x + bw/2 - pdfBredde(n, true, 26)/2, y - 34, n, 26, true, tf);
+      let fs = 8.5; while(pdfBredde(navn, false, fs) > bw - 10 && fs > 6) fs -= 0.25;
+      tekst(x + bw/2 - pdfBredde(navn, false, fs)/2, y - 52, navn, fs, false, tf);
+    });
+    y -= bh + 8;
+    afsnitTekst(P.forklar, 8.5, false, FARVE.graa);
+
+    /* --- skal rettes --- */
+    const fund = [];
+    for(const omr in DATA[sek]) DATA[sek][omr].forEach(g => g.q.forEach(q => {
+      const v = state[omr+'|'+g.t+'|'+q];
+      if(v && v.s) fund.push({omr, g:g.t, q, s:v.s, k:(v.k||'').trim()});
+    }));
+    overskrift(P.ret);
+    const ret = fund.filter(f => f.s === 3 || f.s === 2).sort((a,b) => b.s - a.s);
+    if(!ret.length) afsnitTekst(P.ingenRet, 10, false, FARVE.graa);
+    ret.forEach(f => {
+      const sti = tr(f.omr,l) + (f.g !== f.omr && !f.omr.startsWith(f.g) ? '  ›  ' + tr(f.g,l) : '');
+      const ql = pdfOmbryd(tr(f.q,l), BW - 18, true, 10);
+      const kl = f.k ? pdfOmbryd(f.k, BW - 18, false, 9.5) : [];
+      plads(18 + ql.length*13.5 + kl.length*13);
+      prik(M + 5, y - 12, 4.2, FARVE[f.s]);
+      tekst(M + 18, y - 9, sti.toUpperCase(), 7.5, true, FARVE.graa); y -= 12;
+      ql.forEach(t => { tekst(M + 18, y - 10, t, 10, true); y -= 13.5; });
+      kl.forEach(t => { tekst(M + 18, y - 9.5, t, 9.5, false, FARVE.ink, 'F3'); y -= 13; });
+      y -= 5; streg(M + 18, y, W - M); y -= 4;
+    });
+
+    /* --- noter på grønne / i orden --- */
+    const gn = fund.filter(f => f.s === 1 && f.k);
+    if(gn.length){
+      overskrift(P.noter);
+      gn.forEach(f => {
+        plads(28);
+        prik(M + 5, y - 7, 3.2, FARVE[1]);
+        afsnitTekst(tr(f.omr,l) + ': ' + tr(f.q,l) + ' — ' + f.k, 9.5, false, FARVE.ink, M + 18);
+        y -= 3;
+      });
+    }
+
+    /* --- oversigt pr. område --- */
+    overskrift(P.oversigt);
+    const kol = [W - M - 150, W - M - 110, W - M - 70, W - M - 30];
+    plads(20);
+    [3,2,1,4].forEach((niv, i) => prik(kol[i] + 6, y - 5, 4, FARVE[niv]));
+    tekst(kol[3] + 14, y - 8, 'N/A', 7, false, FARVE.graa);
+    y -= 16;
+    for(const omr in DATA[sek]){
+      const t = tal(omr); plads(20);
+      if(t[3]) firkant(M, y - 15, BW, 17, [.99,.93,.93]);
+      else if(t[2]) firkant(M, y - 15, BW, 17, [1,.98,.88]);
+      tekst(M + 4, y - 10.5, tr(omr,l), 10, false);
+      [t[3], t[2], t[1], t[4]].forEach((n, i) => {
+        const ns = n ? String(n) : '–';
+        tekst(kol[i] + 6 - pdfBredde(ns, !!n && i < 2, 10)/2, y - 10.5, ns, 10, !!n && i < 2, n ? FARVE.ink : FARVE.graa);
+      });
+      y -= 17; streg(M, y + 0.5, W - M);
+    }
+
+    /* --- kommentarer, ekstra, samlet --- */
+    let omrK = [];
+    for(const omr in DATA[sek]){
+      const k = ((state['omr|'+omr] || {}).k || '').trim();
+      if(k) omrK.push([tr(omr,l), k]);
+    }
+    if(omrK.length){
+      overskrift(T.omr);
+      omrK.forEach(([o, k]) => { afsnitTekst(o, 9.5, true); afsnitTekst(k, 9.5); y -= 5; });
+    }
+    (EKSTRA[sek] || []).forEach((b, bi) => {
+      const linjer = [];
+      if(b.tekst) b.tekst.forEach((lbl, i) => {
+        const v = ((state['x|'+bi+'|'+i]||{}).k||'').trim();
+        if(v) linjer.push([tr(lbl,l), v]);
+      });
+      if(b.rækker) for(let r=0;r<b.rækker;r++){
+        const dd = b.felter.map((f, fi) => ((state['x|'+bi+'|'+r+'|'+fi]||{}).k||'').trim());
+        if(dd[0]) linjer.push([dd[0], [dd[1], dd[2]].filter(Boolean).join('  ·  ')]);
+      }
+      if(linjer.length){
+        overskrift(tr(b.titel,l));
+        linjer.forEach(([a, bb]) => { afsnitTekst(a, 9.5, true); if(bb) afsnitTekst(bb, 9.5); y -= 5; });
+      }
+    });
+    if(opsum.trim()){ overskrift(T.sam); afsnitTekst(opsum.trim(), 10); }
+  });
+
+  /* --- sidefod og samling --- */
+  const n = sider.length;
+  sider.forEach((o, i) => {
+    o.push('BT /F1 7.5 Tf ' + rgb(FARVE.graa) + ' ' + M + ' 24 Td ' + pdfStreng('Café Kaiser  ·  ' + $('afd').value + '  ·  ' + pen($('dato').value)) + ' Tj ET');
+    const sn = (i+1) + ' / ' + n;
+    o.push('BT /F1 7.5 Tf ' + rgb(FARVE.graa) + ' ' + (W - M - pdfBredde(sn, false, 7.5)).toFixed(1) + ' 24 Td ' + pdfStreng(sn) + ' Tj ET');
+  });
+  const obj = [];
+  obj[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  obj[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  obj[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  obj[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>';
+  const kids = [];
+  sider.forEach((o, i) => {
+    const p = 6 + i*2, c = p + 1, strm = o.join('\n');
+    kids.push(p + ' 0 R');
+    obj[p] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ' + c + ' 0 R >>';
+    obj[c] = '<< /Length ' + strm.length + ' >>\nstream\n' + strm + '\nendstream';
+  });
+  obj[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+  for(let i = 1; i < obj.length; i++){ off[i] = out.length; out += i + ' 0 obj\n' + obj[i] + '\nendobj\n'; }
+  const xref = out.length;
+  out += 'xref\n0 ' + obj.length + '\n0000000000 65535 f \n';
+  for(let i = 1; i < obj.length; i++) out += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+  out += 'trailer\n<< /Size ' + obj.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  const b = new Uint8Array(out.length);
+  for(let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+  return new Blob([b], {type: 'application/pdf'});
+}
+
+const PDFTXT = {
+  da: { titel:'KAISER KONTROL', rod:'Rød – rettes straks', gul:'Gul – rettes inden næste kontrol', gron:'Grøn – i orden', na:'Ikke relevant',
+        forklar:'Grøn = i orden. Gul og rød er bemærkninger, der skal rettes. Ikke relevante punkter tæller ikke med.',
+        ret:'Skal rettes', ingenRet:'Ingen punkter skal rettes. Godt gået!', noter:'Noter til punkter i orden', oversigt:'Oversigt pr. område' },
+  en: { titel:'KAISER INSPECTION', rod:'Red – fix immediately', gul:'Yellow – fix before next', gron:'Green – OK', na:'Not relevant',
+        forklar:'Green = OK. Yellow and red are findings that must be fixed. Items marked not relevant are not counted.',
+        ret:'To be fixed', ingenRet:'Nothing needs fixing. Well done!', noter:'Notes on items that are OK', oversigt:'Overview per area' }
+};
+
+/* ---------- kort mail-resumé ---------- */
+function resume(l){
+  const T = TXT[l], P = PDFTXT[l], s = talAlt();
+  let t = $('afd').value + ' – ' + (l === 'en' ? SEKNAVN_EN[sek] : SEKNAVN[sek]) + ' – ' + pen($('dato').value) + '\n'
+        + T.kontr + ': ' + ($('kontrollant').value || '-') + '\n'
+        + '🔴 ' + s[3] + '   🟡 ' + s[2] + '   🟢 ' + s[1] + (l === 'en' ? ' OK' : ' i orden') + '\n\n';
+  let ret = '', noter = '';
+  [3,2].forEach(niv => {
+    for(const omr in DATA[sek]) DATA[sek][omr].forEach(g => g.q.forEach(q => {
+      const v = state[omr+'|'+g.t+'|'+q];
+      if(v && v.s === niv) ret += (niv === 3 ? '🔴 ' : '🟡 ') + tr(omr,l) + ': ' + tr(q,l) + (v.k && v.k.trim() ? '\n     ' + v.k.trim() : '') + '\n';
+    }));
+  });
+  for(const omr in DATA[sek]) DATA[sek][omr].forEach(g => g.q.forEach(q => {
+    const v = state[omr+'|'+g.t+'|'+q];
+    if(v && v.s === 1 && v.k && v.k.trim()) noter += '• ' + tr(omr,l) + ': ' + tr(q,l) + ' – ' + v.k.trim() + '\n';
+  }));
+  t += P.ret.toUpperCase() + '\n' + (ret || P.ingenRet + '\n');
+  if(noter) t += '\n' + P.noter.toUpperCase() + '\n' + noter;
   return t;
 }
-
-function mailKrop(){
-  const sprog = $('sprog').value;
-  if(sprog === 'da') return rapport('da');
-  if(sprog === 'en') return rapport('en');
-  return rapport('da') + '\n' + LINJE + LINJE + '\n🇬🇧 ENGLISH\n' + LINJE + LINJE + '\n\n' + rapport('en');
+function mailKrop(medPdf){
+  const l = $('sprog').value === 'en' ? 'en' : 'da';
+  let t = resume(l);
+  if(medPdf) t += '\n' + (l === 'en' ? 'Full report attached as PDF.' : $('sprog').value === 'begge'
+      ? 'Fuld rapport på dansk og engelsk er vedhæftet som PDF.' : 'Fuld rapport er vedhæftet som PDF.');
+  return t;
 }
-
-function sendMail(){
+const sprogListe = () => $('sprog').value === 'begge' ? ['da','en'] : [$('sprog').value];
+const modtagere = () => {
   const afd = AFDELINGER.find(a => a.navn === $('afd').value) || {mail:''};
+  return [afd.mail, CC_MAIL].filter(Boolean).join(', ');
+};
+const emne = () => {
   const s = talAlt();
-  const sprog = $('sprog').value;
-  const emne = (sprog==='en' ? 'Inspection' : sprog==='da' ? 'Kontrol' : 'Kontrol / Inspection')
-             + ' – ' + $('afd').value + ' – ' + SEKNAVN[sek].split(' – ')[0] + ' – ' + pen($('dato').value)
-             + ' (🔴' + s[3] + ' 🟡' + s[2] + ' 🟢' + s[1] + ')';
-  window.location.href = 'mailto:' + afd.mail.split(',').map(m => encodeURIComponent(m.trim())).join(',')
-    + '?subject=' + encodeURIComponent(emne)
-    + (CC_MAIL ? '&cc=' + CC_MAIL.split(',').map(m => encodeURIComponent(m.trim())).join(',') : '')
-    + '&body=' + encodeURIComponent(mailKrop());
-}
+  return 'Kontrol – ' + $('afd').value + ' – ' + SEKNAVN[sek].split(' – ')[0]
+       + (sek === 'boh' ? '' : ' ' + (sek === 'foh14' ? '14 dage' : '6 mdr.'))
+       + ' – ' + pen($('dato').value) + ' (🔴' + s[3] + ' 🟡' + s[2] + ')';
+};
+const filnavn = () => ('Kontrol_' + $('afd').value + '_' + ({boh:'BOH',foh6:'FOH-6mdr',foh14:'FOH-14dage'})[sek] + '_' + $('dato').value)
+  .replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/Æ/g,'Ae').replace(/Ø/g,'Oe').replace(/Å/g,'Aa').replace(/[^A-Za-z0-9_-]/g,'') + '.pdf';
 
-async function kopierRapport(){
-  const t = mailKrop();
-  try { await navigator.clipboard.writeText(t); $('kopiMsg').textContent = '✔ Kopieret – indsæt i en mail'; }
-  catch(e){
-    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
-    ta.select(); try{ document.execCommand('copy'); $('kopiMsg').textContent = '✔ Kopieret – indsæt i en mail'; }
-    catch(e2){ $('kopiMsg').textContent = 'Kunne ikke kopiere'; }
-    ta.remove();
+function kopierSync(t){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly',''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+  ta.remove(); return ok;
+}
+function besked(t){ $('kopiMsg').textContent = t; clearTimeout(besked.t); besked.t = setTimeout(() => $('kopiMsg').textContent = '', 9000); }
+
+/* Hovedknap: PDF + kort tekst via telefonens del-menu */
+function sendRapport(){
+  const fil = new File([lavPDF(sprogListe())], filnavn(), {type:'application/pdf'});
+  const data = { files:[fil], title: emne(), text: mailKrop(true) };
+  if(navigator.canShare && navigator.canShare({files:[fil]})){
+    const ok = kopierSync(modtagere());          // synkront, så del-menuen stadig må åbne
+    navigator.share(data).catch(() => {});
+    besked(ok ? '✔ Modtagerne er kopieret – tryk på "Til" i Outlook og vælg Indsæt.' : 'Modtagere: ' + modtagere());
+  } else {
+    hentPDF();
+    sendResume(true);
   }
-  setTimeout(() => $('kopiMsg').textContent = '', 4000);
+}
+function sendResume(medPdf){
+  window.location.href = 'mailto:' + modtagere().split(',').map(m => encodeURIComponent(m.trim())).join(',')
+    + '?subject=' + encodeURIComponent(emne()) + '&body=' + encodeURIComponent(mailKrop(medPdf === true));
+}
+function hentPDF(){
+  const url = URL.createObjectURL(lavPDF(sprogListe()));
+  const a = document.createElement('a'); a.href = url; a.download = filnavn();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 $('sprog').value = localStorage.getItem('kaiserkontrol:sprog') || 'begge';
 $('sprog').onchange = function(){ localStorage.setItem('kaiserkontrol:sprog', this.value); };
+
 
 function nulstil(){
   if(!confirm('Slet ' + SEKNAVN[sek] + ' for ' + $('afd').value + ' den ' + $('dato').value + '?')) return;
