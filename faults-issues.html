@@ -134,7 +134,7 @@ iframe.hiddenFrame{display:none;width:0;height:0;border:0}
           <option value="Café Kaiser Farum">Farum</option>
           <option value="Café Kaiser Hørsholm">Hørsholm</option>
           <option value="Café Kaiser Vanløse">Vanløse</option>
-          <option value="Café Kaiser Sydhavnen">Sydhavnen</option>
+          <option value="Café Kaiser Enghave Brygge">Enghave Brygge</option>
           <option value="Café Kaiser Waves">Waves</option>
           <option value="Café Kaiser Nørrebro">Nørrebro</option>
         </select>
@@ -251,7 +251,9 @@ iframe.hiddenFrame{display:none;width:0;height:0;border:0}
 <iframe name="saveTarget" class="hiddenFrame"></iframe>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8ztJIUOk-4GkhkTwHbpJiSOi7uJjPivpWc5skVr0KXJ1m-j3dcVNF3BSe3sbnWIds/exec";
+// Fejl sendes nu til Kaiser Live (Render). Håndværkeren får notifikation, og status kommer tilbage på café-siden.
+const HUB_API = "https://kaiser-live-dashboard.onrender.com/api/hv/hub";
+const HUB_KEY = "kz7Qm4Vx9TbN2sLd8RwP3hYc";
 const $ = id => document.getElementById(id);
 
 // ===== i18n =====
@@ -272,7 +274,7 @@ const I18N = {
     emptyHigh: "Ingen med høj alvor", loadError: "Kunne ikke hente listen – tryk Opdater",
     validation: "Udfyld område, fejltype, alvorlighed og beskrivelse.",
     saved: "Fejlen er gemt", again: "Tryk for at melde igen", copied: "Område, type og alvor er udfyldt – tilføj beskrivelse",
-    statusMap: { open:"Åben", resolved:"Løst", closed:"Lukket", yes:"Løst", no:"Åben", done:"Løst" },
+    statusMap: { open:"Åben", "in progress":"I gang", resolved:"Løst", closed:"Lukket", yes:"Løst", no:"Åben", done:"Løst" },
     area:      { Restaurant:"Restaurant", Bar:"Bar", Kitchen:"Køkken", Toilets:"Toiletter", Storage:"Lager", Outdoor:"Udeservering", Technical:"Teknisk", Other:"Andet" },
     issueType: { Equipment:"Udstyr", Electricity:"El", Water:"Vand", "IT / POS":"IT / POS", Furniture:"Møbler", "Cleaning / Hygiene":"Rengøring / hygiejne", "Missing item":"Mangel på udstyr", Other:"Andet" },
     severity:  { Low:"Lav", Medium:"Mellem", High:"Høj" },
@@ -293,7 +295,7 @@ const I18N = {
     emptyHigh: "None with high severity", loadError: "Could not load the list – tap Refresh",
     validation: "Fill in area, fault type, severity and description.",
     saved: "Fault saved", again: "Tap to log again", copied: "Area, type and severity filled in – add a description",
-    statusMap: { open:"Open", resolved:"Resolved", closed:"Closed", yes:"Resolved", no:"Open", done:"Resolved" },
+    statusMap: { open:"Open", "in progress":"In progress", resolved:"Resolved", closed:"Closed", yes:"Resolved", no:"Open", done:"Resolved" },
     area:      { Restaurant:"Restaurant", Bar:"Bar", Kitchen:"Kitchen", Toilets:"Toilets", Storage:"Storage", Outdoor:"Outdoor seating", Technical:"Technical", Other:"Other" },
     issueType: { Equipment:"Equipment", Electricity:"Electricity", Water:"Water", "IT / POS":"IT / POS", Furniture:"Furniture", "Cleaning / Hygiene":"Cleaning / Hygiene", "Missing item":"Missing item", Other:"Other" },
     severity:  { Low:"Low", Medium:"Medium", High:"High" },
@@ -460,7 +462,8 @@ async function loadItems(){
   $("refreshBtn").classList.add("spin");
   const loc = $("locSelect").value;
   try{
-    const data = await jsonp(SCRIPT_URL, { action:"getFaultsIssues", loc });
+    const r = await fetch(HUB_API + "/issues?noegle=" + encodeURIComponent(HUB_KEY) + "&loc=" + encodeURIComponent(loc), { cache:"no-store" });
+    const data = await r.json();
     lastItems = (data && data.ok && Array.isArray(data.items)) ? data.items : [];
   }catch(e){
     loadFailed = true;
@@ -493,22 +496,21 @@ function submitItem(){
   const btn = $("submitBtn");
   btn.disabled = true; btn.textContent = t().submitting;
 
-  const form = document.createElement("form");
-  form.method = "POST"; form.action = SCRIPT_URL; form.target = "saveTarget"; form.style.display = "none";
-  const fields = { action:"addFaultIssue", date, location, area, issueType, severity, description, source };
-  Object.keys(fields).forEach(k => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; form.appendChild(i); });
-  document.body.appendChild(form);
-  form.submit();
-
-  setTimeout(() => {
-    form.remove();
-    btn.disabled = false; btn.textContent = t().submit;
-    $("areaInput").value = ""; $("issueTypeInput").value = ""; $("severityInput").value = "";
-    $("descriptionInput").value = ""; $("sourceInput").value = "Drift";
-    renderForm(); syncSev(); syncSrc();
-    setStatus(t().saved, "ok");
-    loadItems();
-  }, 1200);
+  const fields = { noegle: HUB_KEY, date, location, area, issueType, severity, description, source };
+  fetch(HUB_API + "/issues", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(fields) })
+    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.ok) throw new Error(j.error || "Kunne ikke sende"); }))
+    .then(() => {
+      btn.disabled = false; btn.textContent = t().submit;
+      $("areaInput").value = ""; $("issueTypeInput").value = ""; $("severityInput").value = "";
+      $("descriptionInput").value = ""; $("sourceInput").value = "Drift";
+      renderForm(); syncSev(); syncSrc();
+      setStatus(t().saved, "ok");
+      loadItems();
+    })
+    .catch(err => {
+      btn.disabled = false; btn.textContent = t().submit;
+      setStatus((err && err.message ? err.message : "Kunne ikke sende") + " – prøv igen", "err");
+    });
 }
 
 // ===== Sprog =====
