@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allergener – Byg-selv-brunch | Café Kaiser</title>
+<meta name="description" content="Se de 14 lovpligtige allergener for alle elementer i Café Kaisers byg-selv-brunch – og præcis hvor i retten de kommer fra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     RET HER: farver
+     ========================================================= */
+  :root{
+    --bg:#f6f3ee;
+    --card:#ffffff;
+    --ink:#2b2a27;
+    --muted:#77736b;
+    --line:#e6e0d6;
+    --brand:#d8cc94;
+    --brand-dark:#a59a61;
+    --warn:#b4472f;
+    --warn-bg:#fbeee9;
+    --ok:#3f7a4c;
+    --ok-bg:#eaf3ec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:Montserrat,system-ui,-apple-system,sans-serif;
+    font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+
+  header.hero{background:var(--brand);padding:36px 16px 28px;text-align:center}
+  header.hero .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.75}
+  header.hero h1{font-family:Lora,Georgia,serif;font-weight:600;font-size:30px;margin:6px 0 8px}
+  header.hero p{max-width:560px;margin:0 auto;font-size:14px}
+
+  .draft{background:#fff4c2;border:1px dashed #c9a400;color:#5e4c00;
+    padding:10px 14px;border-radius:10px;margin:18px 0 0;font-size:13px}
+
+  /* Filter */
+  .filter{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:16px 0 12px;border-bottom:1px solid var(--line)}
+  .filter-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+  .filter-head h2{font-size:15px;margin:0;font-weight:600}
+  .filter-head button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;
+    text-decoration:underline;cursor:pointer;padding:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+  .chip .no{font-weight:700;font-size:11px;background:var(--bg);border-radius:999px;
+    min-width:20px;height:20px;display:inline-grid;place-items:center}
+  .chip[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+  .chip[aria-pressed="true"] .no{background:rgba(255,255,255,.25);color:#fff}
+  .summary{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+  .summary strong{color:var(--ok)}
+
+  /* Sektioner */
+  section.cat{margin-top:28px}
+  section.cat h3{font-family:Lora,Georgia,serif;font-weight:600;font-size:21px;
+    margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--brand)}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;margin-bottom:8px;transition:opacity .15s,border-color .15s}
+  .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .item h4{margin:0;font-size:15px;font-weight:600}
+  .item .desc{color:var(--muted);font-size:13px;margin-top:1px}
+  .badges{display:flex;gap:4px;flex-shrink:0}
+  .badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
+
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .tag{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);
+    color:var(--ink);border:1px solid transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:4px}
+  .tag::after{content:"ⓘ";font-size:11px;opacity:.55}
+  .tag[aria-expanded="true"]{border-color:var(--ink);background:var(--card)}
+  .tag.hit{background:var(--warn);color:#fff;font-weight:600}
+  .tag.hit::after{opacity:.85}
+  .tag.trace{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+  .tag.trace.hit{background:#f4e3c1;border-color:#b07a1f;color:#6b4a0f}
+  .item.trace-only{border-color:#b07a1f}
+  .item.trace-only .status{color:#8a5d12}
+  .sources li.tr b{font-weight:600;color:var(--muted)}
+  .tag.none{background:var(--ok-bg);color:var(--ok);cursor:default}
+  .tag.none::after{content:none}
+
+  .sources{margin:8px 0 0;padding:0;list-style:none;display:none;
+    border-left:3px solid var(--brand);background:#fbf9f4;border-radius:0 8px 8px 0}
+  .sources.open{display:block}
+  .sources li{font-size:13px;padding:6px 10px;display:none}
+  .sources li.show{display:block}
+  .sources li b{font-weight:600}
+  .show-all{background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:12px;
+    color:var(--muted);text-decoration:underline;cursor:pointer}
+
+  .note{font-size:12px;color:var(--muted);margin-top:7px;font-style:italic}
+
+  .item.blocked{opacity:.5;border-style:dashed}
+  .item.safe{border-color:var(--ok)}
+  .status{font-size:12px;font-weight:600;margin-top:8px;display:none}
+  .filtering .item .status{display:block}
+  .item.blocked .status{color:var(--warn)}
+  .item.safe .status{color:var(--ok)}
+
+  .info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:32px;font-size:13px}
+  .info h3{font-family:Lora,Georgia,serif;font-size:18px;margin:0 0 8px}
+  .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;margin:10px 0 0;padding:0;list-style:none}
+  .legend li{display:flex;gap:8px;align-items:baseline}
+  .legend b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--bg);font-size:11px}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+
+  @media (min-width:640px){
+    header.hero h1{font-size:38px}
+    .item{padding:14px 18px}
+  }
+  @media print{
+    .filter,.draft,.show-all{display:none}
+    .sources,.sources li{display:block!important}
+    .item{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Café Kaiser · Danmarks bedste brunch 2025</div>
+  <h1>Allergener i byg-selv-brunchen</h1>
+  <p>Alle elementer er mærket med de 14 lovpligtige allergener. Tryk på et allergen for at se, hvor i retten det kommer fra.</p>
+</header>
+
+<div class="wrap">
+  <div id="draft" class="draft" hidden>
+    <strong>KLADDE – kun intern.</strong> Allergener og kilder er et udkast og skal tjekkes mod opskrifter og leverandørdeklarationer, før siden går live. Sæt <code>KLADDE = false</code> i koden for at fjerne denne boks.
+  </div>
+
+  <div class="filter">
+    <div class="filter-head">
+      <h2>Jeg undgår:</h2>
+      <button type="button" id="reset" hidden>Nulstil</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+  </div>
+
+  <main id="menu"></main>
+
+  <div class="info">
+    <h3>De 14 lovpligtige allergener</h3>
+    <ul class="legend" id="legend"></ul>
+    <p style="margin-top:14px">Vi laver maden i et køkken, hvor alle allergener håndteres, så vi kan ikke udelukke spor. Har du en svær allergi, så sig det altid til din tjener, når du bestiller. Indholdet kan ændre sig, hvis en leverandør ændrer en vare.</p>
+  </div>
+
+  <footer>Café Kaiser · Opdateret <span id="updated"></span></footer>
+</div>
+
+<script>
+/* =========================================================
+   RET HER
+   ========================================================= */
+const KLADDE = true;            // false når allergener og kilder er tjekket
+const OPDATERET = "Q1 2027";
+
+/* De 14 lovpligtige allergener (EU-forordning 1169/2011) */
+const ALLERGENER = {
+  gluten:     "Gluten",
+  krebsdyr:   "Krebsdyr",
+  aeg:        "Æg",
+  fisk:       "Fisk",
+  jordnodder: "Jordnødder",
+  soja:       "Soja",
+  maelk:      "Mælk",
+  nodder:     "Nødder",
+  selleri:    "Selleri",
+  sennep:     "Sennep",
+  sesam:      "Sesam",
+  sulfit:     "Svovldioxid og sulfitter",
+  lupin:      "Lupin",
+  blod:       "Bløddyr"
+};
+
+/* Brunch-elementer.
+   a: { allergen: "hvor det kommer fra" }
+      Skriv kilden, så gæsten forstår det: "i chokoladen i granolaen".
+   v: "vegetar" | "vegansk" | ""
+   note: valgfri tekst */
+const MENU = [
+  { kategori: "Mejeri", retter: [
+    { navn: "Røræg", desc: "bacon og purløg", v: "",
+      a: { aeg: "æggene", maelk: "fløde og smør i rørægget" } },
+    { navn: "Spejlæg", desc: "tomat og purløg", v: "vegetar",
+      a: { aeg: "spejlægget" } },
+    { navn: "Gammelknas", desc: "hjemmelavet hindbærmarmelade", v: "vegetar",
+      a: { maelk: "osten" } },
+    { navn: "Hjemmelavet blåbæryoghurt", desc: "hjemmelavet granola", v: "vegetar",
+      a: { maelk: "yoghurten",
+           gluten: "havregryn i granolaen",
+           nodder: "nødderne i granolaen",
+           soja: "chokoladen i granolaen (sojalecithin)" } },
+    { navn: "Hjemmelavet chiagrød", desc: "passionsfrugt og mango", v: "vegetar",
+      a: { maelk: "mælken grøden er lavet på" },
+      spor: { nodder: "chiafrøene" } }
+  ]},
+  { kategori: "Planteriget", retter: [
+    { navn: "Avocado og hytteost", desc: "syltede rødløg og crispy chili", v: "vegetar",
+      a: { maelk: "hytteosten",
+           soja: "crispy chili (sojaolie/sojasovs)",
+           sulfit: "syltelagen til rødløgene" } },
+    { navn: "Frugtskål", desc: "sæsonens frugt", v: "vegansk", a: {} },
+    { navn: "Kartoffeltærte", desc: "ristede svampe og Vesterhavsost", v: "vegetar",
+      a: { gluten: "tærtebunden",
+           maelk: "Vesterhavsost og fløde i fyldet",
+           aeg: "æggestand i fyldet" } }
+  ]},
+  { kategori: "Kød & fisk", retter: [
+    { navn: "Rösti", desc: "hjemmelavet trøffelmayo, serrano og karse", v: "",
+      a: { aeg: "trøffelmayoen",
+           fisk: "ansjos i trøffelmayoen",
+           sulfit: "trøffelmayoen" } },
+    { navn: "Hjemmelavet hønsesalat", desc: "bacon, purløg og tomat", v: "",
+      a: { aeg: "mayonnaisen",
+           sennep: "mayonnaisen og direkte i hønsesalaten" } },
+    { navn: "Crispy chicken", desc: "hjemmelavet chilimayo", v: "",
+      a: { gluten: "paneringen",
+           aeg: "chilimayoen og paneringen",
+           selleri: "paneringen" } },
+    { navn: "2 brunchpølser", desc: "med ost + ketchup", v: "",
+      a: { maelk: "osten i pølserne" },
+      note: "Ny pølse fra BC – deklaration afventes." },
+    { navn: "Koldrøget laks", desc: "hjemmelavet citron/dildmayo, radiser og crumble", v: "",
+      a: { fisk: "laksen",
+           aeg: "citron/dildmayoen",
+           gluten: "rugbrødscrumblen" },
+      spor: { sesam: "rugbrødet i crumblen" } }
+  ]},
+  { kategori: "Bageriet", retter: [
+    { navn: "Højsnegl", desc: "", v: "vegetar",
+      a: { gluten: "dejen", maelk: "smør og creme", aeg: "dejen og cremen" },
+      spor: { nodder: "bageriet", sesam: "bageriet" } },
+    { navn: "Øko. smørcroissant fra Meyers", desc: "", v: "vegetar",
+      a: { gluten: "dejen", maelk: "smørret", aeg: "æggepensling" },
+      spor: { nodder: "bageriet" } },
+    { navn: "Mariagertoba-toast", desc: "hjemmelavet pesto, tomat og modnet Havarti", v: "vegetar",
+      a: { gluten: "brødet",
+           maelk: "Havarti og parmesan i pestoen" } }
+  ]},
+  { kategori: "Finalen", retter: [
+    { navn: "Skovbærtærte", desc: "mazarin, vaniljecreme og skovbær", v: "vegetar",
+      a: { gluten: "tærtebunden",
+           maelk: "smør og vaniljecreme",
+           aeg: "mazarinen og vaniljecremen",
+           nodder: "mandler i mazarinen" } },
+    { navn: "Hvid chokolademousse", desc: "karamelliseret pistacie", v: "vegetar",
+      a: { maelk: "fløde og hvid chokolade",
+           aeg: "moussen",
+           nodder: "de karamelliserede pistacier",
+           soja: "den hvide chokolade (sojalecithin)" } },
+    { navn: "2 amerikanske pandekager", desc: "flormelis og sirup", v: "vegetar",
+      a: { gluten: "dejen", maelk: "mælk i dejen", aeg: "æg i dejen" } }
+  ]},
+  { kategori: "Vi gir' brødet", retter: [
+    { navn: "Brød", desc: "", v: "vegansk",
+      a: { gluten: "brødet" }, note: "Tjek brødets deklaration." },
+    { navn: "Pisket smør", desc: "", v: "vegetar",
+      a: { maelk: "smørret" } },
+    { navn: "Nutella", desc: "tilkøb 10,-", v: "vegetar",
+      a: { nodder: "hasselnødder", maelk: "mælkepulver", soja: "sojalecithin" } }
+  ]}
+];
+
+/* =========================================================
+   Herunder skal der normalt ikke rettes
+   ========================================================= */
+const keys = Object.keys(ALLERGENER);
+const nr = k => keys.indexOf(k) + 1;
+const valgt = new Set();
+
+document.getElementById("draft").hidden = !KLADDE;
+document.getElementById("updated").textContent = OPDATERET;
+
+// Chips og forklaring
+const chips = document.getElementById("chips");
+const legend = document.getElementById("legend");
+keys.forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.dataset.k = k;
+  b.setAttribute("aria-pressed","false");
+  b.innerHTML = `<span class="no">${nr(k)}</span>${ALLERGENER[k]}`;
+  b.onclick = () => {
+    valgt.has(k) ? valgt.delete(k) : valgt.add(k);
+    b.setAttribute("aria-pressed", valgt.has(k));
+    opdater();
+  };
+  chips.appendChild(b);
+  legend.insertAdjacentHTML("beforeend", `<li><b>${nr(k)}</b>${ALLERGENER[k]}</li>`);
+});
+document.getElementById("reset").onclick = () => {
+  valgt.clear();
+  chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed","false"));
+  opdater();
+};
+
+// Menu
+const menu = document.getElementById("menu");
+MENU.forEach(sek => {
+  const s = document.createElement("section");
+  s.className = "cat";
+  s.innerHTML = `<h3>${sek.kategori}</h3>`;
+  sek.retter.forEach(r => {
+    const d = document.createElement("article");
+    d.className = "item";
+    const sporObj = r.spor || {};
+    const contain = Object.keys(r.a).sort((x,y)=>nr(x)-nr(y));
+    const trace = Object.keys(sporObj).sort((x,y)=>nr(x)-nr(y));
+    const aKeys = [...contain, ...trace];
+    d.dataset.a = contain.join(",");
+    d.dataset.t = trace.join(",");
+    const badge = r.v ? `<span class="badge">${r.v === "vegansk" ? "Vegansk" : "Vegetar"}</span>` : "";
+    const tags = aKeys.length
+      ? contain.map(k => `<button type="button" class="tag" data-k="${k}" aria-expanded="false">${nr(k)} · ${ALLERGENER[k]}</button>`).join("")
+        + trace.map(k => `<button type="button" class="tag trace" data-k="${k}" aria-expanded="false">Spor: ${ALLERGENER[k]}</button>`).join("")
+      : `<span class="tag none">Ingen af de 14 allergener</span>`;
+    const src = contain.map(k => `<li data-k="${k}"><b>${ALLERGENER[k]}:</b> ${r.a[k]}</li>`).join("")
+      + trace.map(k => `<li data-k="${k}" class="tr"><b>Kan indeholde spor af ${ALLERGENER[k].toLowerCase()}:</b> fra ${sporObj[k]}</li>`).join("");
+    d.innerHTML = `
+      <div class="item-top">
+        <div><h4>${r.navn}</h4>${r.desc ? `<div class="desc">${r.desc}</div>` : ""}</div>
+        <div class="badges">${badge}</div>
+      </div>
+      <div class="tags">${tags}</div>
+      ${aKeys.length ? `<ul class="sources">${src}</ul>
+      <button type="button" class="show-all">Vis hvor alle allergener kommer fra</button>` : ""}
+      ${r.note ? `<div class="note">${r.note}</div>` : ""}
+      <div class="status"></div>`;
+    s.appendChild(d);
+
+    // Klik på allergen: vis kilden
+    const list = d.querySelector(".sources");
+    const all = d.querySelector(".show-all");
+    const refresh = () => {
+      const shown = d.querySelectorAll(".sources li.show").length;
+      list.classList.toggle("open", shown > 0);
+      if (all) all.textContent = shown === aKeys.length ? "Skjul" : "Vis hvor alle allergener kommer fra";
+    };
+    d.querySelectorAll(".tag[data-k]").forEach(t => {
+      t.onclick = () => {
+        const li = list.querySelector(`li[data-k="${t.dataset.k}"]`);
+        const on = !li.classList.contains("show");
+        li.classList.toggle("show", on);
+        t.setAttribute("aria-expanded", on);
+        refresh();
+      };
+    });
+    if (all) all.onclick = () => {
+      const openAll = d.querySelectorAll(".sources li.show").length !== aKeys.length;
+      list.querySelectorAll("li").forEach(li => li.classList.toggle("show", openAll));
+      d.querySelectorAll(".tag[data-k]").forEach(t => t.setAttribute("aria-expanded", openAll));
+      refresh();
+    };
+  });
+  menu.appendChild(s);
+});
+
+function opdater(){
+  const aktiv = valgt.size > 0;
+  document.body.classList.toggle("filtering", aktiv);
+  document.getElementById("reset").hidden = !aktiv;
+  let ok = 0, total = 0;
+  document.querySelectorAll(".item").forEach(el => {
+    total++;
+    const a = el.dataset.a ? el.dataset.a.split(",") : [];
+    const t = el.dataset.t ? el.dataset.t.split(",") : [];
+    const hits = a.filter(k => valgt.has(k));
+    const thits = t.filter(k => valgt.has(k));
+    el.querySelectorAll(".tag[data-k]").forEach(t => t.classList.toggle("hit", valgt.has(t.dataset.k)));
+    // Vis automatisk kilden til de allergener, gæsten undgår
+    const list = el.querySelector(".sources");
+    if (list) {
+      list.querySelectorAll("li").forEach(li => {
+        const hit = valgt.has(li.dataset.k);
+        if (hit) li.classList.add("show");
+        else if (li.dataset.auto) li.classList.remove("show");
+        li.dataset.auto = hit ? "1" : "";
+      });
+      list.classList.toggle("open", list.querySelectorAll("li.show").length > 0);
+    }
+    el.classList.toggle("blocked", aktiv && hits.length > 0);
+    el.classList.toggle("trace-only", aktiv && !hits.length && thits.length > 0);
+    el.classList.toggle("safe", aktiv && hits.length === 0 && thits.length === 0);
+    const st = el.querySelector(".status");
+    if (aktiv && hits.length) st.textContent = "Indeholder: " + hits.map(k => ALLERGENER[k]).join(", ");
+    else if (aktiv && thits.length) st.textContent = "Kan indeholde spor af: " + thits.map(k => ALLERGENER[k].toLowerCase()).join(", ") + " – spørg din tjener";
+    else if (aktiv) { st.textContent = "✓ Passer til dit valg"; ok++; }
+    else st.textContent = "";
+  });
+  document.getElementById("summary").innerHTML = aktiv
+    ? `<strong>${ok} af ${total}</strong> elementer passer til dit valg.`
+    : "";
+}
+</script>
+</body>
+</html>
