@@ -290,7 +290,7 @@
 
         <div class="header">
             <h1>🎉 Catering Manager</h1>
-            <p>Opret og send catering ordrer direkte til afdelingernes køkken</p>
+            <p>Ordren sendes direkte til caféens app med notifikation – caféen bekræfter derinde</p>
             <div class="goldline"></div>
         </div>
 
@@ -308,9 +308,8 @@
                     <option value="Farum">Café Kaiser Farum</option>
                     <option value="Hørsholm">Café Kaiser Hørsholm</option>
                     <option value="Vanløse">Café Kaiser Vanløse</option>
-                    <option value="Vanløse">Café Kaiser Sydhavnen</option>
-                    <option value="Vanløse">Café Kaiser Waves</option>
-                    <option value="Vanløse">Café Kaiser Nørrebro</option>
+                    <option value="Enghave Brygge">Café Kaiser Enghave Brygge</option>
+                    <option value="Waves">Café Kaiser Waves</option>
                 </select>
             </div>
 
@@ -359,7 +358,8 @@
                 <button class="filter-btn" onclick="filterOrders('Farum', this)">Farum</button>
                 <button class="filter-btn" onclick="filterOrders('Hørsholm', this)">Hørsholm</button>
                 <button class="filter-btn" onclick="filterOrders('Vanløse', this)">Vanløse</button>
-                <button class="filter-btn" onclick="filterOrders('Sydhavnen', this)">Vanløse</button>
+                <button class="filter-btn" onclick="filterOrders('Enghave', this)">Enghave Brygge</button>
+                <button class="filter-btn" onclick="filterOrders('Waves', this)">Waves</button>
             </div>
 
             <div id="ordersList">
@@ -369,7 +369,8 @@
     </div>
 
     <script>
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8ztJIUOk-4GkhkTwHbpJiSOi7uJjPivpWc5skVr0KXJ1m-j3dcVNF3BSe3sbnWIds/exec';
+        const API = 'https://kaiser-live-dashboard.onrender.com/api/catering/hub';
+        const HUB_KEY = 'kz7Qm4Vx9TbN2sLd8RwP3hYc';
         
         let allOrders = [];
         let currentFilter = 'all';
@@ -404,7 +405,8 @@
             container.innerHTML = '<div class="empty-state"><span class="spinner"></span> Henter ordrer...</div>';
 
             try {
-                const data = await jsonp(SCRIPT_URL + '?action=getOrders');
+                const r = await fetch(API + '?noegle=' + encodeURIComponent(HUB_KEY));
+                const data = await r.json();
                 
                 if (data.ok && data.orders) {
                     allOrders = data.orders;
@@ -443,14 +445,17 @@
                 <div class="order-card">
                     <div class="order-header">
                         <div>
-                            <div class="order-location">Café Kaiser ${o.location || 'Ukendt'}</div>
+                            <div class="order-location">${escapeHtml(o.location || 'Ukendt')}</div>
                             <div class="order-date">📅 ${o.deliveryDate} kl. ${o.deliveryTime}</div>
                         </div>
-                        <span class="order-status confirmed">${o.status || 'Bekræftet'}</span>
+                        <span class="order-status confirmed">${escapeHtml(o.status || 'Ny')}</span>
                     </div>
                     <div class="order-details">
                         <div class="order-detail"><strong>Kunde:</strong> ${escapeHtml(o.customerName) || '-'}</div>
                         <div class="order-detail"><strong>Gæster:</strong> ${o.guests || '?'}</div>
+                    </div>
+                    ${(o.history||[]).map(c => `<div class="order-notes"><strong>${escapeHtml(c.by)}:</strong> ${escapeHtml(c.text)}</div>`).join('')}
+                    <div style="display:none">
                     </div>
                     ${o.note ? `<div class="order-notes"><strong>📝</strong> ${escapeHtml(o.note)}</div>` : ''}
                 </div>
@@ -477,31 +482,13 @@
             showStatus('Sender...', 'loading');
 
             try {
-                // POST via form
-                const formEl = document.createElement('form');
-                formEl.method = 'POST';
-                formEl.action = SCRIPT_URL;
-                formEl.style.display = 'none';
+                const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ noegle: HUB_KEY }, form)) });
+                const j = await r.json().catch(() => ({}));
+                if (!r.ok || !j.ok) throw new Error(j.error || ('Serverfejl ' + r.status));
 
-                const actionInput = document.createElement('input');
-                actionInput.name = 'action';
-                actionInput.value = 'addOrder';
-                formEl.appendChild(actionInput);
-
-                for (const key in form) {
-                    const input = document.createElement('input');
-                    input.name = key;
-                    input.value = form[key] || '';
-                    formEl.appendChild(input);
-                }
-
-                document.body.appendChild(formEl);
-                formEl.submit();
-                formEl.remove();
-
-                showStatus('✅ Ordre sendt til ' + form.location + '!', 'success');
+                showStatus('✅ Sendt til ' + form.location + ' – caféen har fået besked i appen', 'success');
                 resetForm();
-                setTimeout(loadOrders, 2000);
+                loadOrders();
 
             } catch (err) {
                 showStatus('❌ Fejl: ' + err.message, 'error');
