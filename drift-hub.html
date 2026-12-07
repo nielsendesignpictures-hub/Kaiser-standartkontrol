@@ -315,7 +315,7 @@
       </div>
       <div class="attnChip" data-open="./faults-issues.html">
         <div class="attnIcon">🛠️</div>
-        <div><div class="attnNum" id="attnFaults">–</div><div class="attnLabel">Fejl</div></div>
+        <div><div class="attnNum" id="attnFaults">–</div><div class="attnLabel">I stykker</div></div>
       </div>
       <div class="attnChip" data-expiry="1">
         <div class="attnIcon">🗑️</div>
@@ -401,10 +401,10 @@
           <div class="toolCard" data-url="./faults-issues.html">
             <div>
               <div class="toolTop"><div class="toolIcon">🛠️</div><div class="badge" id="faultBadge">0 fejl</div></div>
-              <div class="toolName">Fejl & mangler</div>
-              <div class="toolDesc">Rapportér udstyr der er gået i stykker direkte til Rasmus.</div>
+              <div class="toolName">Noget er i stykker</div>
+              <div class="toolDesc">Maskine, lys, vand, køl eller toilet? Går direkte til Rasmus.</div>
             </div>
-            <div class="toolBottom"><div class="toolMeta"><div class="metaChip">Drift</div></div><div class="launchText">Åbn →</div></div>
+            <div class="toolBottom"><div class="toolMeta"><div class="metaChip">Til Rasmus</div></div><div class="launchText">Åbn →</div></div>
           </div>
           <div class="toolCard" data-url="./kage-koeleskab.html">
             <div>
@@ -468,9 +468,9 @@
           </div>
           <div class="toolCard" data-url="./idehub.html">
             <div>
-              <div class="toolTop"><div class="toolIcon">💡</div><div class="badge blue">Feedback</div></div>
-              <div class="toolName">Rapportere fejl & ider</div>
-              <div class="toolDesc">Send idéer og FEJL direkte til Stefan.</div>
+              <div class="toolTop"><div class="toolIcon">💡</div><div class="badge blue">Til Stefan</div></div>
+              <div class="toolName">IT, hub & idéer</div>
+              <div class="toolDesc">IT, hub, app, skærme, kasse eller en idé? Går til Stefan. Ikke til maskiner.</div>
             </div>
             <div class="toolBottom"><div class="toolMeta"><div class="metaChip">Input</div></div><div class="launchText">Åbn →</div></div>
           </div>
@@ -1097,6 +1097,10 @@
         }
       });
     });
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || !e.data.kaiserOpen) return;
+  if (/^\.\/[\w-]+\.html$/.test(e.data.kaiserOpen)) openTool(e.data.kaiserOpen, e.data.title);
+});
     $("closeToolBtn").addEventListener("click", closeTool);
     $("newTabBtn").addEventListener("click", () => {
       if (!currentToolUrl) return;
