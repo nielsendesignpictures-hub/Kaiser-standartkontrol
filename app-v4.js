@@ -15,6 +15,25 @@ const LOCATIONS = [
 
 const MEALS = ["Morgenmad", "Frokost", "Aften"];
 
+// Måltid vælges automatisk ud fra klokken (kan rettes på problem-skærmen)
+function mealForNow() {
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  if (h < 11) return "Morgenmad";
+  if (h < 16.5) return "Frokost";
+  return "Aften";
+}
+
+const ISSUES = [
+  "Kold",
+  "For lille portion",
+  "For stor portion",
+  "Ser forkert ud",
+  "Smager forkert",
+  "Mangler noget",
+  "Ventetid",
+  "Andet"
+];
+
 const DISHES = [
   { name: "Byg selv brunch", meals: ["Morgenmad"] },
   { name: "Ostemad", meals: ["Morgenmad", "Frokost"] },
@@ -57,364 +76,259 @@ const DISHES = [
   { name: "Trøffelkugle med salt karamel", meals: ["Frokost", "Aften"] }
 ];
 
-const DISH_REFERENCE_IMAGES = {
-  "Fiskefilet smørrebrød": "/Kaiser-standartkontrol/images/fiskefilet-smorrebrod.jpg"
-};
-
 const QUOTES = [
   "Små forbedringer hver dag bliver til store resultater.",
   "Kvalitet er ikke en handling – det er en vane.",
   "Detaljer skaber helheden.",
   "Konsekvens slår inspiration.",
-  "Standarder giver frihed i driften.",
   "Vi rammer samme kvalitet – hver gang.",
-  "Godt arbejde. Næste ret.",
   "Fokus på detaljen. Gæsten mærker det."
 ];
 
 /* =========================================================
-   APP – normalt ingen grund til at rette herunder
+   APP
    ========================================================= */
 
-const STORE_REVIEWER = "kaiser_eftersyn_navn";
+const STORE_REVIEWER = "kaiser_eftersyn_navn";   // samme nøgler som v4 – folk skal ikke udfylde igen
 const STORE_LOCATION = "kaiser_eftersyn_lokation";
+const STORE_RECENT = "kaiser_eftersyn_seneste_retter";
+const UNKNOWN_DISH = "Ved ikke / flere retter";
 
 const state = {
-  screen: "location",
   reviewer: "",
   location: "",
-  meal: "",
+  meal: mealForNow(),
   dish: "",
+  issues: new Set(),
   imageFile: null,
-  tasted: false,
-  ratings: { taste: 0, presentation: 0, temperature: 0, portion: 0 },
   comment: "",
-  isSubmitting: false
+  sending: false
 };
 
 const $ = (id) => document.getElementById(id);
+const lsGet = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const hide = (el, h) => el && el.classList.toggle("hidden", h);
 
-function lsGet(key) {
-  try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
-}
-function lsSet(key, val) {
-  try { localStorage.setItem(key, val); } catch (e) { /* ignorer */ }
-}
+/* ---------- Skærme ---------- */
 
-const screens = {
-  location: $("screen-location"),
-  dish: $("screen-dish"),
-  rating: $("screen-rating"),
-  confirmation: $("screen-confirmation")
-};
+const SCREENS = ["setup", "home", "problem", "done"];
 
-function showScreen(name) {
-  state.screen = name;
-  Object.entries(screens).forEach(([k, el]) => {
-    if (el) el.classList.toggle("hidden", k !== name);
-  });
-
-  if (name === "confirmation") {
-    const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-    setText("quoteText", `“${q}”`);
+function show(name) {
+  SCREENS.forEach((s) => hide($("screen-" + s), s !== name));
+  hide($("whoBox"), name === "setup" || !state.reviewer);
+  if (name === "home") renderHome();
+  if (name === "done") {
+    $("quoteText").textContent = "“" + QUOTES[Math.floor(Math.random() * QUOTES.length)] + "”";
   }
   window.scrollTo(0, 0);
 }
 
-function setText(id, text) {
-  const el = $(id);
-  if (el) el.textContent = text;
+function renderWho() {
+  $("whoText").textContent = state.reviewer + " · " + state.location.replace("Café Kaiser ", "");
 }
 
-function setHidden(el, hidden) {
-  if (el) el.classList.toggle("hidden", hidden);
+function renderHome() {
+  state.meal = mealForNow();
+  $("homeMeal").textContent = state.meal;
+  $("homeLoc").textContent = state.location;
+  renderWho();
 }
 
-/* ---------- Skærm 1 ---------- */
+/* ---------- Opsætning ---------- */
 
-function initReviewerInput() {
+function initSetup() {
   const input = $("reviewerInput");
-  if (!input) return;
-
-  state.reviewer = lsGet(STORE_REVIEWER);
-  input.value = state.reviewer;
-
-  input.addEventListener("input", () => {
-    state.reviewer = input.value.trim();
-    lsSet(STORE_REVIEWER, state.reviewer);
-    updateNextEnabled();
-  });
-}
-
-function initLocationSelect() {
   const select = $("locationSelect");
-  if (!select) return;
+  LOCATIONS.forEach((loc) => select.add(new Option(loc, loc)));
 
-  select.innerHTML = `<option value="">Vælg lokation…</option>`;
-  LOCATIONS.forEach((loc) => {
-    const opt = document.createElement("option");
-    opt.value = loc;
-    opt.textContent = loc;
-    select.appendChild(opt);
+  const check = () => { $("btnSaveSetup").disabled = !(input.value.trim() && select.value); };
+  input.addEventListener("input", check);
+  select.addEventListener("change", check);
+
+  $("btnSaveSetup").addEventListener("click", () => {
+    state.reviewer = input.value.trim();
+    state.location = select.value;
+    lsSet(STORE_REVIEWER, state.reviewer);
+    lsSet(STORE_LOCATION, state.location);
+    show("home");
   });
 
-  const saved = lsGet(STORE_LOCATION);
-  if (saved && LOCATIONS.includes(saved)) {
-    select.value = saved;
-    state.location = saved;
-  }
-
-  select.addEventListener("change", () => {
-    state.location = select.value;
-    lsSet(STORE_LOCATION, state.location);
-    updateNextEnabled();
+  $("btnChangeWho").addEventListener("click", () => {
+    input.value = state.reviewer;
+    select.value = state.location;
+    check();
+    show("setup");
   });
 }
 
-function initMealRadios() {
-  const wrap = $("mealRadios");
-  if (!wrap) return;
+/* ---------- Problem-skærm ---------- */
 
+function renderIssueChips() {
+  const wrap = $("issueChips");
+  wrap.innerHTML = "";
+  ISSUES.forEach((issue) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (state.issues.has(issue) ? " on" : "");
+    b.textContent = issue;
+    b.addEventListener("click", () => {
+      state.issues.has(issue) ? state.issues.delete(issue) : state.issues.add(issue);
+      renderIssueChips();
+      updatePhotoNudge();
+      updateSend();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function renderMealChips() {
+  const wrap = $("mealChips");
   wrap.innerHTML = "";
   MEALS.forEach((meal) => {
-    const label = document.createElement("label");
-    label.className = "pill";
-
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "meal";
-    input.value = meal;
-    input.addEventListener("change", () => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip meal" + (state.meal === meal ? " on" : "");
+    b.textContent = meal;
+    b.addEventListener("click", () => {
       state.meal = meal;
-      paintMealPills();
-      updateNextEnabled();
+      renderMealChips();
+      renderDishSelect();
     });
-
-    const span = document.createElement("span");
-    span.textContent = meal;
-
-    label.appendChild(input);
-    label.appendChild(span);
-    wrap.appendChild(label);
+    wrap.appendChild(b);
   });
 }
 
-function paintMealPills() {
-  document.querySelectorAll("#mealRadios .pill").forEach((pill) => {
-    const input = pill.querySelector("input");
-    pill.classList.toggle("on", !!input && input.value === state.meal);
-  });
+function getRecent() {
+  try { return JSON.parse(lsGet(STORE_RECENT) || "[]"); } catch (e) { return []; }
+}
+function pushRecent(dish) {
+  if (!dish || dish === UNKNOWN_DISH) return;
+  const list = [dish, ...getRecent().filter((d) => d !== dish)].slice(0, 5);
+  lsSet(STORE_RECENT, JSON.stringify(list));
 }
 
-function updateNextEnabled() {
-  const btn = $("btnNextToDish");
-  if (!btn) return;
-  btn.disabled = !(state.reviewer && state.location && state.meal);
-}
-
-/* ---------- Skærm 2 ---------- */
-
-function initDishSelect() {
+function renderDishSelect() {
   const select = $("dishSelect");
-  if (!select) return;
+  const forMeal = DISHES.filter((d) => d.meals.includes(state.meal)).map((d) => d.name);
+  const recent = getRecent().filter((d) => forMeal.includes(d));
 
-  select.addEventListener("change", () => {
-    const val = select.value;
-    if (!val) return;
-    state.dish = val;
-    setText("chosenDishName", val);
+  select.innerHTML = "";
+  select.add(new Option("Vælg ret…", ""));
+  select.add(new Option(UNKNOWN_DISH, UNKNOWN_DISH));
 
-    resetRatingScreenState();
-    renderRatingBlocks();
-    updateReferenceImage();
-    updateSubmitEnabled();
-    showScreen("rating");
-  });
-}
-
-function populateDishSelect() {
-  const select = $("dishSelect");
-  if (!select) return;
-
-  select.innerHTML = `<option value="">Vælg ret…</option>`;
-  DISHES
-    .filter((d) => !state.meal || d.meals.includes(state.meal))
-    .forEach((d) => {
-      const opt = document.createElement("option");
-      opt.value = d.name;
-      opt.textContent = d.name;
-      select.appendChild(opt);
-    });
-  select.value = "";
-}
-
-/* ---------- Skærm 3 ---------- */
-
-function updateReferenceImage() {
-  const img = $("referenceImage");
-  const wrap = $("referenceWrap");
-  const empty = $("referenceEmpty");
-  if (!img || !wrap || !empty) return;
-
-  const src = DISH_REFERENCE_IMAGES[state.dish];
-  if (src) {
-    img.src = src;
-    img.alt = `Referencebillede af ${state.dish}`;
-    setHidden(wrap, false);
-    setHidden(empty, true);
-  } else {
-    img.removeAttribute("src");
-    img.alt = "";
-    setHidden(wrap, true);
-    setHidden(empty, false);
+  if (recent.length) {
+    const g = document.createElement("optgroup");
+    g.label = "Senest brugt";
+    recent.forEach((d) => g.appendChild(new Option(d, d)));
+    select.appendChild(g);
   }
+  const g2 = document.createElement("optgroup");
+  g2.label = "Alle retter – " + state.meal;
+  forMeal.forEach((d) => g2.appendChild(new Option(d, d)));
+  select.appendChild(g2);
+
+  select.value = forMeal.includes(state.dish) || state.dish === UNKNOWN_DISH ? state.dish : "";
+  state.dish = select.value;
+  updateSend();
 }
 
-const ratingLabels = {
-  presentation: "Anretning",
-  portion: "Portion",
-  taste: "Smag",
-  temperature: "Temperatur"
-};
+function updatePhotoNudge() {
+  const visual = state.issues.has("Ser forkert ud") || state.issues.has("For lille portion") || state.issues.has("For stor portion");
+  $("photoBtn").classList.toggle("nudge", visual && !state.imageFile);
+}
 
-function renderRatingBlocks() {
-  document.querySelectorAll(".ratingBlock").forEach((block) => {
-    const field = block.getAttribute("data-field");
-    const label = ratingLabels[field];
-    if (!label) return;
+function updateSend() {
+  $("btnSend").disabled = state.sending || state.issues.size === 0 || !state.dish;
+}
 
-    block.innerHTML = `
-      <div class="rate">
-        <div class="rate-lbl">${label}</div>
-        <div class="rate-lead"></div>
-        <div class="stars" data-stars="${field}"></div>
-      </div>
-    `;
+function resetProblem() {
+  state.meal = mealForNow();
+  state.dish = "";
+  state.issues = new Set();
+  state.imageFile = null;
+  state.comment = "";
+  $("commentInput").value = "";
+  $("imageInput").value = "";
+  $("photoPreview").removeAttribute("src");
+  hide($("photoPreview"), true);
+  hide($("photoIco"), false);
+  $("photoT").textContent = "Tag billede";
+  $("photoS").textContent = "Hjælper meget ved anretning og portion";
+  $("photoBtn").classList.remove("solid", "nudge");
+  setError("");
+  renderIssueChips();
+  renderMealChips();
+  renderDishSelect();
+}
 
-    const starsWrap = block.querySelector(`[data-stars="${field}"]`);
-    for (let i = 1; i <= 5; i++) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "star";
-      b.textContent = "★";
-      b.setAttribute("aria-label", `${label}: ${i} af 5`);
-      b.addEventListener("click", () => {
-        if ((field === "taste" || field === "temperature") && !state.tasted) return;
-        state.ratings[field] = i;
-        paintStars();
-        updateSubmitEnabled();
-      });
-      starsWrap.appendChild(b);
-    }
+function initProblem() {
+  $("btnBad").addEventListener("click", () => { resetProblem(); show("problem"); });
+  $("btnBack").addEventListener("click", () => show("home"));
+  $("dishSelect").addEventListener("change", (e) => { state.dish = e.target.value; updateSend(); });
+  $("commentInput").addEventListener("input", (e) => { state.comment = e.target.value; });
+
+  $("photoBtn").addEventListener("click", () => $("imageInput").click());
+  $("imageInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    state.imageFile = f;
+    $("photoPreview").src = URL.createObjectURL(f);
+    hide($("photoPreview"), false);
+    hide($("photoIco"), true);
+    $("photoT").textContent = "Billede vedhæftet";
+    $("photoS").textContent = "Tryk for at tage et nyt";
+    $("photoBtn").classList.add("solid");
+    updatePhotoNudge();
   });
 
-  paintStars();
+  $("btnSend").addEventListener("click", sendProblem);
+  $("btnHome").addEventListener("click", () => show("home"));
 }
 
-function paintStars() {
-  document.querySelectorAll("[data-stars]").forEach((wrap) => {
-    const field = wrap.getAttribute("data-stars");
-    const value = state.ratings[field] || 0;
-    wrap.querySelectorAll(".star").forEach((b, idx) => {
-      b.classList.toggle("on", idx + 1 <= value);
-    });
-  });
-}
-
-function initTastedToggle() {
-  const check = $("tastedCheck");
-  const wrap = $("afterTasteWrap");
-  if (!check || !wrap) return;
-
-  check.addEventListener("change", () => {
-    state.tasted = !!check.checked;
-    setHidden(wrap, !state.tasted);
-
-    if (!state.tasted) {
-      state.ratings.taste = 0;
-      state.ratings.temperature = 0;
-      paintStars();
-    }
-    updateSubmitEnabled();
-  });
-}
-
-function allRated() {
-  return (
-    state.ratings.presentation > 0 &&
-    state.ratings.portion > 0 &&
-    state.tasted &&
-    state.ratings.taste > 0 &&
-    state.ratings.temperature > 0
-  );
-}
-
-function updateSubmitEnabled() {
-  const btn = $("btnSubmit");
-  if (!btn) return;
-  btn.disabled = !(state.imageFile && allRated() && !state.isSubmitting);
-}
-
-function initImageUpload() {
-  const imageBox = $("imageBox");
-  const input = $("imageInput");
-  if (!imageBox || !input) return;
-
-  imageBox.addEventListener("click", () => input.click());
-  imageBox.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); }
-  });
-
-  input.addEventListener("change", () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-
-    state.imageFile = file;
-
-    const img = $("imagePreview");
-    if (img) img.src = URL.createObjectURL(file);
-    setHidden(img, false);
-    setHidden($("imagePlaceholder"), true);
-    imageBox.classList.add("solid");
-
-    updateSubmitEnabled();
-  });
-}
-
-function initCommentAndSubmit() {
-  const comment = $("commentInput");
-  if (comment) {
-    comment.addEventListener("input", (e) => { state.comment = e.target.value; });
-  }
-  const btn = $("btnSubmit");
-  if (btn) btn.addEventListener("click", submit);
-}
-
-/* ---------- Indsendelse (FormSubmit → mail) ---------- */
-
-function setSubmitting(submitting) {
-  state.isSubmitting = submitting;
-  setText("submitLabel", submitting ? "Sender…" : "Indsend");
-  updateSubmitEnabled();
-}
+/* ---------- Indsendelse ---------- */
 
 function setError(msg) {
-  const el = $("submitError");
-  if (!el) return;
-  el.textContent = msg || "";
-  setHidden(el, !msg);
+  $("sendError").textContent = msg || "";
+  hide($("sendError"), !msg);
 }
 
-function createHiddenInput(name, value) {
-  const input = document.createElement("input");
-  input.type = "hidden";
-  input.name = name;
-  input.value = value;
-  return input;
+function setSending(on) {
+  state.sending = on;
+  $("sendLabel").textContent = on ? "Sender…" : "Send";
+  updateSend();
 }
 
-// Komprimerer billedet til max 1600 px / JPEG, så FormSubmit ikke fejler på store iPhone-fotos.
-// Fejler komprimeringen, sendes originalen.
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  hide(t, false);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => hide(t, true), 2200);
+}
+
+function baseFields() {
+  return {
+    Lokation: state.location,
+    Måltid: state.meal,
+    Navn: state.reviewer,
+    Dato: new Date().toLocaleString("da-DK")
+  };
+}
+
+// Uden billede: send via FormSubmit AJAX (ingen sidegenindlæsning)
+async function sendAjax(subject, fields) {
+  const res = await fetch("https://formsubmit.co/ajax/" + FORMSUBMIT_EMAIL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ _subject: subject, _template: "table", _captcha: "false", ...fields })
+  });
+  if (!res.ok) throw new Error("Serveren svarede " + res.status);
+  const data = await res.json().catch(() => ({}));
+  if (data.success === false || data.success === "false") throw new Error(data.message || "Afvist af FormSubmit");
+}
+
+// Med billede: almindelig formular-post (FormSubmit AJAX tager ikke vedhæftninger)
 const IMAGE_MAX_SIDE = 1600;
 const IMAGE_QUALITY = 0.8;
 
@@ -433,179 +347,133 @@ async function compressImage(file) {
     const img = await loadImage(file);
     const w = img.naturalWidth, h = img.naturalHeight;
     if (!w || !h) return file;
-
     const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(w, h));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", IMAGE_QUALITY));
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * scale);
+    c.height = Math.round(h * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", IMAGE_QUALITY));
     if (!blob || blob.size >= file.size) return file;
-
     const base = (file.name || "billede").replace(/\.[^.]+$/, "");
-    return new File([blob], `${base}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+    return new File([blob], base + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
   } catch (e) {
-    console.warn("Komprimering fejlede, sender original:", e);
     return file;
   }
 }
 
-async function submit() {
+async function sendWithImage(subject, fields) {
+  const form = $("hiddenSubmitForm");
+  form.innerHTML = "";
+  form.action = "https://formsubmit.co/" + FORMSUBMIT_EMAIL;
+
+  const add = (name, value) => {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = name; i.value = value;
+    form.appendChild(i);
+  };
+  add("_subject", subject);
+  add("_captcha", "false");
+  add("_template", "table");
+  add("_next", window.location.href.split("#")[0]);
+  Object.entries(fields).forEach(([k, v]) => add(k, v));
+
+  const file = await compressImage(state.imageFile);
+  const fi = document.createElement("input");
+  fi.type = "file"; fi.name = "attachment";
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  fi.files = dt.files;
+  form.appendChild(fi);
+
+  sessionStorage.setItem("kaiser_formsubmitted", "1");
+  form.submit();
+}
+
+async function sendProblem() {
   setError("");
+  if (!state.issues.size) return setError("Vælg mindst ét problem.");
+  if (!state.dish) return setError("Vælg en ret (eller 'Ved ikke').");
 
+  const issues = [...state.issues].join(", ");
+  const subject = "⚠️ Problem – " + state.location.replace("Café Kaiser ", "") + " – " + state.dish + " – " + issues;
+  const fields = {
+    Type: "PROBLEM",
+    ...baseFields(),
+    Ret: state.dish,
+    Problem: issues,
+    Kommentar: state.comment || ""
+  };
+
+  setSending(true);
+  pushRecent(state.dish);
   try {
-    if (!FORMSUBMIT_EMAIL) throw new Error("FORMSUBMIT_EMAIL mangler i app-v4.js");
-    if (!state.reviewer) throw new Error("Navn / initialer mangler.");
-    if (!state.location) throw new Error("Lokation mangler.");
-    if (!state.meal) throw new Error("Måltid mangler.");
-    if (!state.dish) throw new Error("Ret mangler.");
-    if (!state.imageFile) throw new Error("Billede mangler (krav).");
-    if (!allRated()) throw new Error("Udfyld alle vurderinger før du sender.");
-
-    const form = $("hiddenSubmitForm");
-    const originalFileInput = $("imageInput");
-
-    if (!form) throw new Error("hiddenSubmitForm mangler i HTML.");
-    if (!originalFileInput || !originalFileInput.files || !originalFileInput.files[0]) {
-      throw new Error("Billedfilen kunne ikke findes.");
+    if (state.imageFile) {
+      await sendWithImage(subject, fields);   // siden genindlæses og viser bekræftelse
+      return;
     }
-
-    setSubmitting(true);
-
-    const uploadFile = await compressImage(originalFileInput.files[0]);
-
-    form.innerHTML = "";
-    form.action = `https://formsubmit.co/${FORMSUBMIT_EMAIL}`;
-    form.method = "POST";
-    form.enctype = "multipart/form-data";
-
-    form.appendChild(createHiddenInput("_subject", `Ny rating – ${state.location} – ${state.dish}`));
-    form.appendChild(createHiddenInput("_captcha", "false"));
-    form.appendChild(createHiddenInput("_template", "table"));
-    form.appendChild(createHiddenInput("_next", window.location.href));
-
-    form.appendChild(createHiddenInput("Lokation", state.location));
-    form.appendChild(createHiddenInput("Måltid", state.meal));
-    form.appendChild(createHiddenInput("Ret", state.dish));
-    form.appendChild(createHiddenInput("Anretning", String(state.ratings.presentation)));
-    form.appendChild(createHiddenInput("Portion", String(state.ratings.portion)));
-    form.appendChild(createHiddenInput("Smag", String(state.ratings.taste)));
-    form.appendChild(createHiddenInput("Temperatur", String(state.ratings.temperature)));
-    form.appendChild(createHiddenInput("Kommentar", state.comment || ""));
-    form.appendChild(createHiddenInput("Navn", state.reviewer));
-    form.appendChild(createHiddenInput("Dato", new Date().toLocaleString("da-DK")));
-
-    const fileClone = originalFileInput.cloneNode();
-    fileClone.name = "attachment";
-    fileClone.className = "hidden";
-    form.appendChild(fileClone);
-
-    const dt = new DataTransfer();
-    dt.items.add(uploadFile);
-    fileClone.files = dt.files;
-
-    sessionStorage.setItem("kaiser_formsubmitted", "1");
-    form.submit();
+    await sendAjax(subject, fields);
+    setSending(false);
+    show("done");
   } catch (err) {
     console.error(err);
-    setSubmitting(false);
-    setError(err?.message || "Kunne ikke sende. Prøv igen.");
+    setSending(false);
+    setError("Kunne ikke sende: " + (err.message || "prøv igen"));
   }
 }
 
-/* ---------- Navigation & reset ---------- */
-
-function initNavButtons() {
-  const next = $("btnNextToDish");
-  if (next) next.addEventListener("click", () => { populateDishSelect(); showScreen("dish"); });
-
-  const back1 = $("btnBackToLocation");
-  if (back1) back1.addEventListener("click", () => showScreen("location"));
-
-  const back2 = $("btnBackToDish");
-  if (back2) back2.addEventListener("click", () => showScreen("dish"));
-
-  const reset = $("btnReset");
-  if (reset) reset.addEventListener("click", () => { resetAll(); showScreen("location"); });
-
-  const close = $("btnClose");
-  if (close) close.addEventListener("click", () => window.location.reload());
-}
-
-function resetRatingScreenState() {
-  state.imageFile = null;
-  state.tasted = false;
-  state.ratings = { taste: 0, presentation: 0, temperature: 0, portion: 0 };
-  state.comment = "";
-
-  const check = $("tastedCheck");
-  if (check) check.checked = false;
-  setHidden($("afterTasteWrap"), true);
-
-  const img = $("imagePreview");
-  if (img) img.removeAttribute("src");
-  setHidden(img, true);
-  setHidden($("imagePlaceholder"), false);
-  const box = $("imageBox");
-  if (box) box.classList.remove("solid");
-
-  const file = $("imageInput");
-  if (file) file.value = "";
-
-  const comment = $("commentInput");
-  if (comment) comment.value = "";
-
-  setError("");
-  updateSubmitEnabled();
-}
-
-// Navn og lokation huskes – kun måltid og ret nulstilles
-function resetAll() {
-  state.meal = "";
-  state.dish = "";
-  resetRatingScreenState();
-
-  document.querySelectorAll('input[name="meal"]').forEach((i) => { i.checked = false; });
-  paintMealPills();
-
-  const dishSelect = $("dishSelect");
-  if (dishSelect) dishSelect.value = "";
-
-  updateNextEnabled();
-  setError("");
-}
-
-function handleReturnFromFormSubmit() {
-  if (sessionStorage.getItem("kaiser_formsubmitted") === "1") {
-    sessionStorage.removeItem("kaiser_formsubmitted");
-    showScreen("confirmation");
+async function sendOk() {
+  const btn = $("btnOk");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  state.meal = mealForNow();
+  try {
+    await sendAjax("👍 OK – " + state.location.replace("Café Kaiser ", "") + " – " + state.meal, {
+      Type: "OK",
+      ...baseFields()
+    });
+    toast("👍 Registreret – tak!");
+  } catch (err) {
+    console.error(err);
+    toast("Kunne ikke sende – prøv igen");
+  } finally {
+    setTimeout(() => { btn.disabled = false; }, 1500);
   }
 }
 
 /* ---------- Start ---------- */
 
 function boot() {
-  initReviewerInput();
-  initLocationSelect();
-  initMealRadios();
-  initDishSelect();
-  initTastedToggle();
-  initNavButtons();
-  initImageUpload();
-  initCommentAndSubmit();
+  state.reviewer = lsGet(STORE_REVIEWER);
+  const loc = lsGet(STORE_LOCATION);
+  state.location = LOCATIONS.includes(loc) ? loc : "";
 
-  updateNextEnabled();
-  renderRatingBlocks();
-  updateSubmitEnabled();
-  showScreen("location");
-  handleReturnFromFormSubmit();
+  initSetup();
+  initProblem();
+  $("btnOk").addEventListener("click", sendOk);
+
+  if (sessionStorage.getItem("kaiser_formsubmitted") === "1") {
+    sessionStorage.removeItem("kaiser_formsubmitted");
+    show("done");
+    return;
+  }
+
+  // QR-genvej: ?problem åbner direkte i klageflowet
+  const wantsProblem = new URLSearchParams(location.search).has("problem");
+
+  if (!state.reviewer || !state.location) {
+    show("setup");
+  } else if (wantsProblem) {
+    resetProblem();
+    show("problem");
+  } else {
+    show("home");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", boot);
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW fejl:", err));
+    navigator.serviceWorker.register("./sw.js").catch((e) => console.error("SW fejl:", e));
   });
 }
