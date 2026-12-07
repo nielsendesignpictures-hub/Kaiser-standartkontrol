@@ -19,6 +19,13 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:
 button,input,select,textarea{font-family:inherit}
 .hidden{display:none!important}
 
+.route{flex:none;display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.875rem;border-radius:0.875rem;border:1px solid;flex-wrap:wrap}
+.route.rasmus{background:var(--amberSoft);border-color:#ecd6ae}
+.route.stefan{background:var(--blueSoft);border-color:#c5d7ea}
+.route .rwho{flex:none;font-size:0.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:0.4375rem 0.875rem;border-radius:62.4375rem;color:#fff}
+.route.rasmus .rwho{background:var(--amber)}.route.stefan .rwho{background:var(--blue)}
+.route .rtx{flex:1;min-width:14rem;font-size:0.9375rem;font-weight:700;line-height:1.35}
+.route .rlink{flex:none;min-height:2.75rem;display:inline-flex;align-items:center;padding:0 1rem;border-radius:0.75rem;background:#fff;border:1.5px solid rgba(0,0,0,.12);font-size:0.875rem;font-weight:800;color:var(--ink);text-decoration:none;cursor:pointer}
 .page{height:100vh;display:flex;flex-direction:column;padding:0.875rem 1.25rem 1rem;gap:0.75rem}
 .head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:none}
 .kicker{font-size:0.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -134,13 +141,19 @@ iframe.hiddenFrame{display:none;width:0;height:0;border:0}
           <option value="Café Kaiser Farum">Farum</option>
           <option value="Café Kaiser Hørsholm">Hørsholm</option>
           <option value="Café Kaiser Vanløse">Vanløse</option>
-          <option value="Café Kaiser Enghave Brygge">Enghave Brygge</option>
+          <option value="Café Kaiser Sydhavnen">Sydhavnen</option>
           <option value="Café Kaiser Waves">Waves</option>
           <option value="Café Kaiser Nørrebro">Nørrebro</option>
         </select>
       </label>
     </div>
   </header>
+
+  <div class="route rasmus">
+    <span class="rwho" data-i18n="routeWho">Går til Rasmus</span>
+    <span class="rtx" data-i18n="routeText">Noget i caféen er i stykker eller mangler: maskine, lys, vand, køl, toilet, dør. IT og alt teknisk går til Stefan.</span>
+    <a class="rlink" id="toStefan" href="./idehub.html" data-i18n="routeLink">IT, hub, app eller en idé? Gå til Stefan →</a>
+  </div>
 
   <div class="grid">
     <!-- REGISTRÉR -->
@@ -251,17 +264,24 @@ iframe.hiddenFrame{display:none;width:0;height:0;border:0}
 <iframe name="saveTarget" class="hiddenFrame"></iframe>
 
 <script>
-// Fejl sendes nu til Kaiser Live (Render). Håndværkeren får notifikation, og status kommer tilbage på café-siden.
-const HUB_API = "https://kaiser-live-dashboard.onrender.com/api/hv/hub";
-const HUB_KEY = "kz7Qm4Vx9TbN2sLd8RwP3hYc";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8ztJIUOk-4GkhkTwHbpJiSOi7uJjPivpWc5skVr0KXJ1m-j3dcVNF3BSe3sbnWIds/exec";
 const $ = id => document.getElementById(id);
 
+
+/* Skift mellem Rasmus (i stykker) og Stefan (app/idéer). I hubben åbnes modulet via hubben, så titel og menu følger med. */
+function goOther(url, title){
+  try{ if (window.parent && window.parent !== window){ window.parent.postMessage({kaiserOpen:url, title:title}, "*"); return; } }catch(_){}
+  const loc = new URLSearchParams(location.search).get("loc");
+  location.href = url + (loc ? "?loc=" + encodeURIComponent(loc) : "");
+}
+document.addEventListener("DOMContentLoaded",()=>{ const a=document.getElementById("toStefan"); if(a) a.addEventListener("click",e=>{ e.preventDefault(); goOther("./idehub.html","IT, hub & idéer – går til Stefan"); }); });
 // ===== i18n =====
 // Kun visningstekster ændres. Værdierne i felterne er ens på DA og EN,
 // så det der sendes til arket er det samme.
 const I18N = {
   da: {
-    title: "Fejl & Mangler", locLabel: "Café", formTitle: "Registrér fejl",
+    routeWho:"Går til Rasmus", routeText:"Noget i caféen er i stykker eller mangler: maskine, lys, vand, køl, toilet, dør. IT og alt teknisk går til Stefan.", routeLink:"IT, hub, app eller en idé? Gå til Stefan →",
+    title: "Noget er i stykker", locLabel: "Café", formTitle: "Registrér fejl",
     reqHint: "Felter med", reqHint2: "skal udfyldes",
     areaLabel: "Område", issueTypeLabel: "Fejltype", severityLabel: "Alvorlighed", sourceLabel: "Kilde",
     descLabel: "Beskrivelse", descPlaceholder: "Beskriv fejlen eller manglen...",
@@ -274,14 +294,15 @@ const I18N = {
     emptyHigh: "Ingen med høj alvor", loadError: "Kunne ikke hente listen – tryk Opdater",
     validation: "Udfyld område, fejltype, alvorlighed og beskrivelse.",
     saved: "Fejlen er gemt", again: "Tryk for at melde igen", copied: "Område, type og alvor er udfyldt – tilføj beskrivelse",
-    statusMap: { open:"Åben", "in progress":"I gang", resolved:"Løst", closed:"Lukket", yes:"Løst", no:"Åben", done:"Løst" },
+    statusMap: { open:"Åben", resolved:"Løst", closed:"Lukket", yes:"Løst", no:"Åben", done:"Løst" },
     area:      { Restaurant:"Restaurant", Bar:"Bar", Kitchen:"Køkken", Toilets:"Toiletter", Storage:"Lager", Outdoor:"Udeservering", Technical:"Teknisk", Other:"Andet" },
-    issueType: { Equipment:"Udstyr", Electricity:"El", Water:"Vand", "IT / POS":"IT / POS", Furniture:"Møbler", "Cleaning / Hygiene":"Rengøring / hygiejne", "Missing item":"Mangel på udstyr", Other:"Andet" },
+    issueType: { Equipment:"Udstyr", Electricity:"El", Water:"Vand", "IT / POS":"IT / kasse → Stefan", Furniture:"Møbler", "Cleaning / Hygiene":"Rengøring / hygiejne", "Missing item":"Mangel på udstyr", Other:"Andet" },
     severity:  { Low:"Lav", Medium:"Mellem", High:"Høj" },
     source:    { Drift:"Drift", Kitchen:"Køkken" },
     phrases:   ["Virker ikke", "Går i stykker", "Lækker", "Mangler", "Larmer", "Lugter", "Må ikke bruges", "Skal tilses"]
   },
   en: {
+    routeWho:"Goes to Rasmus", routeText:"Something in the café is broken or missing: machine, light, water, cooling, toilet, door. IT and anything technical goes to Stefan.", routeLink:"IT, hub, app or an idea? Go to Stefan →",
     title: "Faults & Issues", locLabel: "Café", formTitle: "Log a fault",
     reqHint: "Fields with", reqHint2: "are required",
     areaLabel: "Area", issueTypeLabel: "Fault type", severityLabel: "Severity", sourceLabel: "Source",
@@ -295,9 +316,9 @@ const I18N = {
     emptyHigh: "None with high severity", loadError: "Could not load the list – tap Refresh",
     validation: "Fill in area, fault type, severity and description.",
     saved: "Fault saved", again: "Tap to log again", copied: "Area, type and severity filled in – add a description",
-    statusMap: { open:"Open", "in progress":"In progress", resolved:"Resolved", closed:"Closed", yes:"Resolved", no:"Open", done:"Resolved" },
+    statusMap: { open:"Open", resolved:"Resolved", closed:"Closed", yes:"Resolved", no:"Open", done:"Resolved" },
     area:      { Restaurant:"Restaurant", Bar:"Bar", Kitchen:"Kitchen", Toilets:"Toilets", Storage:"Storage", Outdoor:"Outdoor seating", Technical:"Technical", Other:"Other" },
-    issueType: { Equipment:"Equipment", Electricity:"Electricity", Water:"Water", "IT / POS":"IT / POS", Furniture:"Furniture", "Cleaning / Hygiene":"Cleaning / Hygiene", "Missing item":"Missing item", Other:"Other" },
+    issueType: { Equipment:"Equipment", Electricity:"Electricity", Water:"Water", "IT / POS":"IT / till → Stefan", Furniture:"Furniture", "Cleaning / Hygiene":"Cleaning / Hygiene", "Missing item":"Missing item", Other:"Other" },
     severity:  { Low:"Low", Medium:"Medium", High:"High" },
     source:    { Drift:"Operations", Kitchen:"Kitchen" },
     phrases:   ["Not working", "Broken", "Leaking", "Missing", "Noisy", "Smells", "Do not use", "Needs service"]
@@ -342,6 +363,7 @@ function renderChips(boxId, selId, group, fieldId){
   $(boxId).innerHTML = Object.keys(labels).map(k =>
     `<button type="button" class="chip ${cur===k?"on":""}" data-c="${escapeHtml(k)}">${escapeHtml(labels[k])}</button>`).join("");
   $(boxId).querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    if (group === "issueType" && b.dataset.c === "IT / POS"){ goOther("./idehub.html","IT, hub & idéer – går til Stefan"); return; }
     $(selId).value = b.dataset.c; $(fieldId).classList.remove("err"); renderChips(boxId, selId, group, fieldId);
   }));
 }
@@ -462,8 +484,7 @@ async function loadItems(){
   $("refreshBtn").classList.add("spin");
   const loc = $("locSelect").value;
   try{
-    const r = await fetch(HUB_API + "/issues?noegle=" + encodeURIComponent(HUB_KEY) + "&loc=" + encodeURIComponent(loc), { cache:"no-store" });
-    const data = await r.json();
+    const data = await jsonp(SCRIPT_URL, { action:"getFaultsIssues", loc });
     lastItems = (data && data.ok && Array.isArray(data.items)) ? data.items : [];
   }catch(e){
     loadFailed = true;
@@ -496,21 +517,22 @@ function submitItem(){
   const btn = $("submitBtn");
   btn.disabled = true; btn.textContent = t().submitting;
 
-  const fields = { noegle: HUB_KEY, date, location, area, issueType, severity, description, source };
-  fetch(HUB_API + "/issues", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(fields) })
-    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.ok) throw new Error(j.error || "Kunne ikke sende"); }))
-    .then(() => {
-      btn.disabled = false; btn.textContent = t().submit;
-      $("areaInput").value = ""; $("issueTypeInput").value = ""; $("severityInput").value = "";
-      $("descriptionInput").value = ""; $("sourceInput").value = "Drift";
-      renderForm(); syncSev(); syncSrc();
-      setStatus(t().saved, "ok");
-      loadItems();
-    })
-    .catch(err => {
-      btn.disabled = false; btn.textContent = t().submit;
-      setStatus((err && err.message ? err.message : "Kunne ikke sende") + " – prøv igen", "err");
-    });
+  const form = document.createElement("form");
+  form.method = "POST"; form.action = SCRIPT_URL; form.target = "saveTarget"; form.style.display = "none";
+  const fields = { action:"addFaultIssue", date, location, area, issueType, severity, description, source };
+  Object.keys(fields).forEach(k => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; form.appendChild(i); });
+  document.body.appendChild(form);
+  form.submit();
+
+  setTimeout(() => {
+    form.remove();
+    btn.disabled = false; btn.textContent = t().submit;
+    $("areaInput").value = ""; $("issueTypeInput").value = ""; $("severityInput").value = "";
+    $("descriptionInput").value = ""; $("sourceInput").value = "Drift";
+    renderForm(); syncSev(); syncSrc();
+    setStatus(t().saved, "ok");
+    loadItems();
+  }, 1200);
 }
 
 // ===== Sprog =====
