@@ -1,1249 +1,611 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Kaiser – Kitchen Hub</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --bg0:#f6f1e7;
-      --bg1:#efe7d6;
-      --surface:#fffdf8;
-      --surface2:#fbf6ec;
-      --text:#241f18;
-      --muted:#6f6656;
-      --muted2:#9a917f;
-      --gold:#c69a34;
-      --gold2:#a67f1c;
-      --goldDeep:#9c7412;
-      --danger:#d64545;
-      --warn:#c67c12;
-      --ok:#3f9e4d;
-      --line:rgba(45,38,26,0.10);
-      --line2:rgba(45,38,26,0.16);
-      --shadow:0 16px 44px rgba(90,74,44,0.14);
-    }
-    *{box-sizing:border-box;}
-    html,body{height:100%;margin:0;}
-    body{
-      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(1100px 700px at 12% -8%, rgba(214,178,74,0.16), transparent 55%),
-        radial-gradient(1000px 650px at 105% 0%, rgba(214,178,74,0.10), transparent 55%),
-        radial-gradient(900px 700px at 25% 110%, rgba(180,140,60,0.10), transparent 55%),
-        linear-gradient(180deg, var(--bg0), var(--bg1) 50%, var(--bg0));
-      overflow-x:hidden;
-    }
-    body:before{
-      content:""; position:fixed; inset:0;
-      background-image:
-        linear-gradient(rgba(45,38,26,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(45,38,26,0.035) 1px, transparent 1px);
-      background-size:40px 40px;
-      opacity:0.6; pointer-events:none;
-    }
-    .shell{max-width:1200px;margin:0 auto;padding:14px 14px 32px;position:relative;}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#f4f5f2" />
+<title>Kaiser – Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f2; --ink:#18201d; --muted:#737b76; --line:#e3e7e3; --soft:#f7f8f6;
+  --green:#176b57; --green2:#e5f1ed;
+  --amber:#b36b16; --amberSoft:#f8efdf; --red:#b64b43; --redSoft:#f8e8e6;
+  --blue:#2f5f8f; --blueSoft:#e6eef6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,select,textarea{font-family:inherit}
+input,textarea{user-select:text}
+.hidden{display:none!important}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:0.625rem;padding:0.625rem 0.75rem}
 
-    /* ===== HEADER ===== */
-    .top{
-      border-radius:22px;
-      border:1px solid var(--line);
-      background:linear-gradient(180deg, var(--surface), var(--surface2));
-      box-shadow:var(--shadow);
-      padding:18px 16px 16px;
-      text-align:center;
-    }
-    .kicker{font-size:10px;letter-spacing:.30em;text-transform:uppercase;color:var(--muted2);font-weight:900;}
-    .title{font-family:"Playfair Display",serif;font-size:clamp(30px,6vw,44px);line-height:1;margin-top:6px;letter-spacing:-.03em;}
-    .subtitle{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);}
-    .versionPill{
-      display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;
-      border:1px solid rgba(198,154,52,0.45);background:rgba(214,178,74,0.16);
-      color:var(--goldDeep);font-size:10px;font-weight:800;letter-spacing:.10em;text-transform:uppercase;
-    }
+/* ===== HEADER ===== */
+.head{display:flex;align-items:center;gap:0.625rem}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand small{font-size:0.6875rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand b{font-size:1.25rem;font-weight:900;letter-spacing:-.03em}
+.pill{min-height:2.75rem;padding:0 1rem;border-radius:62.4375rem;border:1px solid var(--line);background:#fff;font-size:0.875rem;font-weight:800;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;white-space:nowrap}
+.pill.warn{background:var(--amberSoft);border-color:#ecd6ae;color:var(--amber)}
+.pill.on{background:var(--green2);border-color:#bfdcd2;color:var(--green)}
+.pill .n{font-size:0.75rem;padding:0.1875rem 0.5rem;border-radius:62.4375rem;background:var(--amber);color:#fff}
+.sp{flex:1}
+.clock{font-size:2.125rem;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.clockD{font-size:0.75rem;font-weight:700;color:var(--muted);text-align:right}
 
-    /* ===== STATUS STRIP ===== */
-    .statusStrip{margin-top:12px;display:grid;grid-template-columns:1.4fr 1fr;gap:12px;}
-    @media(max-width:720px){ .statusStrip{grid-template-columns:1fr;} }
-    .stCard{
-      border-radius:18px;border:1px solid var(--line);
-      background:linear-gradient(180deg, var(--surface), var(--surface2));
-      box-shadow:var(--shadow);padding:14px;
-    }
-    .stLabel{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);}
-    .stLoc{font-size:18px;font-weight:800;margin-top:6px;}
-    .locSelect{
-      width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line2);
-      background:rgba(45,38,26,0.03);padding:13px 14px;outline:none;color:var(--text);
-      font-weight:800;font-size:19px;font-family:inherit;cursor:pointer;
-    }
-    .locSelect:focus{border-color:var(--gold);background:#fff;}
-    .locSelect option{background:#fff;color:var(--text);font-weight:700;}
-    .stSub{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600;}
-    .stTime{font-family:"Playfair Display",serif;font-size:34px;font-weight:700;line-height:1;margin-top:6px;}
-    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
-    .controlBtn{
-      display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:11px 8px;
-      border-radius:14px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);
-      font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text);
-      cursor:pointer;transition:.15s ease;user-select:none;
-    }
-    .controlBtn:hover{background:rgba(45,38,26,0.07);}
-    .controlBtn.on{background:rgba(214,178,74,0.20);border-color:rgba(198,154,52,0.5);color:var(--goldDeep);}
+/* ===== BOARD ===== */
+.board{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0.625rem;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:1.125rem;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pHead{display:flex;align-items:center;gap:0.5rem;padding:0 0.875rem;min-height:3rem;border-bottom:1px solid var(--line);flex:none}
+.pTitle{font-size:0.8125rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:0.5rem}
+.pDot{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--green)}
+.pSub{margin-left:auto;font-size:0.8125rem;font-weight:700;color:var(--muted)}
+.pBody{padding:0.75rem;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1}
 
-    .clockCard{
-      margin-top:12px;border-radius:22px;border:1px solid var(--line);
-      background:linear-gradient(180deg, var(--surface), var(--surface2));
-      box-shadow:var(--shadow);padding:18px 12px 16px;text-align:center;display:none;
-    }
-    .clockCard.show{display:block;}
-    .clockTime{font-family:"Playfair Display",serif;font-size:60px;line-height:1;letter-spacing:-.03em;font-weight:700;}
-    .clockDate{margin-top:6px;color:var(--muted);font-weight:700;font-size:14px;}
+/* timers */
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:0.4375rem;flex:none;padding:0.75rem 0.75rem 0}
+.preset{min-height:3rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);font-size:0.875rem;font-weight:800;color:var(--ink);cursor:pointer;padding:0 0.25rem}
+.preset.free{background:var(--ink);border-color:var(--ink);color:#fff}
+.noteRow{display:flex;gap:0.5rem;padding:0.5rem 0.75rem 0;flex:none}
+.input{width:100%;min-height:2.75rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);padding:0 0.875rem;font-size:1rem;font-weight:700;color:var(--ink);outline:none}
+.input:focus{border-color:var(--green);background:#fff}
+.tGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:0.5rem;align-content:start}
+.tile{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:0.875rem;background:#fff;padding:0.625rem 0.75rem;display:flex;flex-direction:column;gap:0.25rem;position:relative}
+.tile.warn{border-left-color:var(--amber);background:#fffcf6}
+.tile.alarm{border-left-color:var(--amber);background:var(--amberSoft);animation:pulse 1.2s infinite}
+.tile.exp{border-left-color:var(--red);background:var(--redSoft);animation:pulse 0.9s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(182,75,67,0)}50%{box-shadow:0 0 0 4px rgba(182,75,67,.25)}}
+.tName{font-size:0.9375rem;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tTime{font-size:2rem;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.tile.exp .tTime{color:var(--red)} .tile.alarm .tTime,.tile.warn .tTime{color:var(--amber)}
+.tMeta{font-size:0.75rem;font-weight:700;color:var(--muted)}
+.bar{height:0.375rem;border-radius:62.4375rem;background:#eef1ee;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.tile.warn .bar i,.tile.alarm .bar i{background:var(--amber)} .tile.exp .bar i{background:var(--red)}
+.tBtn{margin-top:0.25rem;min-height:2.5rem;border-radius:0.625rem;border:1.5px solid var(--line);background:#fff;font-size:0.8125rem;font-weight:800;color:var(--ink);cursor:pointer}
+.tile.exp .tBtn{background:var(--red);border-color:var(--red);color:#fff}
+.empty{padding:1.5rem 1rem;text-align:center;color:var(--muted);font-weight:700;border:1px dashed var(--line);border-radius:0.875rem;font-size:0.9375rem}
 
-    /* ===== MINI TIMER STRIP (always visible, no need to open the panel) ===== */
-    .miniTimerStrip{
-      margin-top:12px;border-radius:18px;border:1px solid var(--line);
-      background:linear-gradient(180deg, var(--surface), var(--surface2));
-      box-shadow:var(--shadow);padding:12px 14px;
-    }
-    .miniTimerLabel{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}
-    .miniTimerRow{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;}
-    .miniChip{
-      flex:0 0 auto;min-width:150px;display:flex;align-items:center;gap:10px;
-      border-radius:14px;border:1px solid var(--line);background:var(--surface2);
-      padding:9px 12px;cursor:pointer;transition:.15s ease;
-    }
-    .miniChip:hover{border-color:rgba(198,154,52,0.5);transform:translateY(-1px);}
-    .miniChip .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:var(--ok);}
-    .miniChip.warn .dot{background:var(--warn);}
-    .miniChip.alarm .dot{background:var(--warn);animation:miniPulse 1s infinite;}
-    .miniChip.exp .dot{background:var(--danger);}
-    @keyframes miniPulse{0%,100%{opacity:1}50%{opacity:.35}}
-    .miniChip .info{min-width:0;}
-    .miniChip .name{font-size:11.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;}
-    .miniChip .time{font-family:"Playfair Display",serif;font-size:16px;font-weight:700;line-height:1;margin-top:2px;color:var(--text);}
-    .miniChip.warn .time{color:#a5670f;}
-    .miniChip.alarm .time{color:#a5670f;}
-    .miniChip.exp .time{color:var(--danger);}
+/* cleaning */
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:0.375rem;padding:0.625rem 0.75rem 0;flex:none}
+.seg{min-height:3.25rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:0 0.25rem}
+.seg b{font-size:0.875rem;font-weight:800}
+.seg span{font-size:0.6875rem;font-weight:800;color:var(--muted)}
+.seg.on{background:var(--ink);border-color:var(--ink);color:#fff}.seg.on span{color:rgba(255,255,255,.7)}
+.seg.done span{color:var(--green)}.seg.on.done span{color:#9fd8c4}
+.seg .now{font-size:0.5625rem;font-weight:900;letter-spacing:.1em;background:var(--amber);color:#fff;padding:1px 5px;border-radius:4px}
+.task{display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0.625rem;border:1px solid var(--line);border-radius:0.75rem;background:#fff;margin-bottom:0.375rem;cursor:pointer;min-height:3.25rem}
+.task .cb{flex:none;width:2.25rem;height:2.25rem;border-radius:0.625rem;border:2px solid #c9d0cb;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:1.0625rem}
+.task.on{background:#fbfdfc;color:var(--muted)}
+.task.on .cb{background:var(--green);border-color:var(--green)}
+.task .tx{font-size:0.9375rem;font-weight:700;line-height:1.3}
+.task.on .tx{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.cFoot{flex:none;border-top:1px solid var(--line);padding:0.625rem 0.75rem;display:grid;grid-template-columns:1fr auto;gap:0.5rem;align-items:center}
+.cFoot .prog{grid-column:1/-1;display:flex;align-items:center;gap:0.625rem;font-size:0.8125rem;font-weight:800;color:var(--muted)}
+.prog .bar{flex:1;height:0.5rem}
+.btn{min-height:2.75rem;padding:0 1.125rem;border:0;border-radius:0.75rem;background:var(--ink);color:#fff;font-size:0.9375rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:#f1f3f1;color:var(--ink)}
+.btn.big{width:100%;min-height:3.5rem;font-size:1.0625rem}
+.btn:disabled{opacity:.4}
+.doneBox{padding:1.25rem;border-radius:0.875rem;background:var(--green2);color:var(--green);font-weight:800;text-align:center;line-height:1.5}
 
-    /* ===== SECTION LABEL ===== */
-    .gridLabel{
-      margin:20px 4px 10px;display:flex;align-items:center;gap:10px;
-      font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
-    }
-    .gridLabel .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);}
+/* ===== NAV ===== */
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0.4375rem}
+.nb{min-height:3.5rem;border-radius:0.875rem;border:1px solid var(--line);background:#fff;font-size:0.9375rem;font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0 0.375rem;text-align:center;line-height:1.15}
+.nb.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.nb .n{font-size:0.75rem;padding:0.1875rem 0.5rem;border-radius:62.4375rem;background:var(--red);color:#fff}
+.btn:active,.pill:active,.preset:active,.seg:active,.task:active,.nb:active,.tBtn:active,.opt:active{transform:scale(.97)}
 
-    /* ===== WASTE CARD ===== */
-    .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px;align-items:start;}
-    .glance section{min-width:0;}
-    .wasteCard{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface);}
-    .wasteFrame{width:100%;height:600px;border:0;display:block;background:transparent;}
-    .todayFrame{width:100%;height:540px;border:0;display:block;background:transparent;}
+/* ===== OVERLAYS ===== */
+.ov{position:fixed;inset:0;background:rgba(24,32,29,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.ov.on{display:flex}
+.modal{width:min(40rem,100%);max-height:94vh;display:flex;flex-direction:column;border-radius:1.25rem;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.mHead{display:flex;align-items:center;gap:0.75rem;padding:1rem 1.125rem 0.5rem;flex:none}
+.mTitle{font-size:1.25rem;font-weight:900;letter-spacing:-.02em}
+.mHead .btn{margin-left:auto}
+.mBody{padding:0.5rem 1.125rem 1.125rem;overflow-y:auto;min-height:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0.625rem}
+.opt{min-height:4.5rem;border-radius:0.875rem;border:1.5px solid var(--line);background:var(--soft);padding:0.75rem 0.875rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:0.25rem;color:var(--ink)}
+.opt b{font-size:1rem;font-weight:800}
+.opt span{font-size:0.8125rem;font-weight:600;color:var(--muted);line-height:1.3}
+.opt.rasmus{background:var(--amberSoft);border-color:#ecd6ae}.opt.rasmus span{color:var(--amber)}
+.opt.stefan{background:var(--blueSoft);border-color:#c5d7ea}.opt.stefan span{color:var(--blue)}
+.opt.sel{background:var(--ink);border-color:var(--ink);color:#fff}.opt.sel span{color:rgba(255,255,255,.75)}
+.lbl{font-size:0.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0.875rem 0 0.375rem}
+.chips{display:flex;flex-wrap:wrap;gap:0.375rem}
+.chip{min-height:2.75rem;padding:0 0.875rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);font-size:0.875rem;font-weight:800;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.msg{margin-top:0.625rem;padding:0.625rem 0.875rem;border-radius:0.75rem;font-size:0.875rem;font-weight:700}
+.msg.ok{background:var(--green2);color:var(--green)}.msg.bad{background:var(--redSoft);color:var(--red)}
+.row{display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.75rem;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0.75rem;margin-bottom:0.375rem}
+.row.today{border-left-color:var(--amber);background:#fffcf6}
+.row b{font-size:0.9375rem}.row span{font-size:0.8125rem;color:var(--muted);font-weight:700}
 
-    /* ===== CARD GRID ===== */
-    .cardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
-    .toolCard{
-      position:relative;border-radius:20px;border:1px solid var(--line);
-      background:linear-gradient(180deg, var(--surface), var(--surface2));
-      box-shadow:var(--shadow);padding:20px;cursor:pointer;
-      display:flex;flex-direction:column;gap:8px;min-height:190px;transition:.16s ease;
-    }
-    .toolCard:hover{border-color:rgba(198,154,52,0.5);transform:translateY(-3px);}
-    .toolCard.active{border-color:rgba(198,154,52,0.7);box-shadow:0 0 0 1px rgba(198,154,52,0.35), var(--shadow);}
-    .cardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
-    .cardIcon{font-size:34px;line-height:1;}
-    .cardBadge{
-      padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.05em;
-      border:1px solid rgba(198,154,52,0.45);background:rgba(214,178,74,0.16);color:var(--goldDeep);white-space:nowrap;
-    }
-    .cardBadge.alert{border-color:rgba(214,69,69,0.4);background:rgba(214,69,69,0.12);color:var(--danger);}
-    .cardBadge.warn{border-color:rgba(198,124,18,0.4);background:rgba(198,124,18,0.14);color:var(--warn);}
-    .cardBadge.neutral{border-color:var(--line2);background:rgba(45,38,26,0.04);color:var(--muted);}
-    .cardTag{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--goldDeep);}
-    .cardTitle{font-size:19.5px;font-weight:800;line-height:1.15;}
-    .cardDesc{font-size:13.5px;color:var(--muted);line-height:1.4;}
-    .cardOpen{margin-top:auto;font-size:13px;font-weight:800;color:var(--goldDeep);letter-spacing:.04em;}
+/* module viewer */
+.viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:40}
+.viewer.on{display:flex}
+.vBar{flex:none;display:flex;align-items:center;gap:0.625rem;padding:0.5rem 0.75rem}
+.vBar .btn{min-height:3.25rem;font-size:1rem;padding:0 1.5rem}
+.vTitle{font-size:1rem;font-weight:900}
+.vTimers{margin-left:auto;display:flex;gap:0.375rem;overflow:hidden}
+.vChip{min-height:2.5rem;padding:0 0.75rem;border-radius:62.4375rem;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:0.375rem;font-size:0.8125rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer}
+.vChip.warn,.vChip.alarm{background:var(--amberSoft);border-color:#ecd6ae;color:var(--amber)}
+.vChip.exp{background:var(--red);border-color:var(--red);color:#fff;animation:pulse .9s infinite}
+.vFrame{flex:1;border:0;width:100%;background:#fff}
 
-    /* ===== PANELS ===== */
-    .panel{
-      margin-top:14px;border-radius:22px;border:1px solid var(--line);
-      background:var(--surface);box-shadow:var(--shadow);padding:16px;display:none;
-    }
-    .panel.open{display:block;}
-    .panelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
-    .panelTitle{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-    .panelDot{width:10px;height:10px;border-radius:50%;background:var(--gold);}
-    .miniBtn,.closePanelBtn{
-      padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);
-      color:var(--text);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
-    }
-    .panelSub{font-size:11px;font-weight:700;color:var(--muted2);}
+/* alarm banner */
+.alarmBar{position:fixed;left:50%;top:0.75rem;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:0.875rem;padding:0.75rem 0.75rem 0.75rem 1.125rem;border-radius:1rem;background:var(--red);color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.3);max-width:calc(100% - 1.5rem)}
+.alarmBar.on{display:flex}
+.alarmBar b{font-size:1.0625rem}
+.alarmBar .btn{background:#fff;color:var(--red)}
 
-    .presetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
-    @media(max-width:560px){ .presetGrid{grid-template-columns:repeat(2,1fr);} }
-    .presetBtn{
-      padding:12px 10px;border-radius:16px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);
-      color:var(--text);font-weight:900;font-size:13px;cursor:pointer;text-align:center;
-    }
-    .presetBtn:hover{background:rgba(45,38,26,0.07);}
-    .timerRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
-    .input,.select{
-      width:100%;border-radius:14px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);
-      padding:12px 14px;outline:none;color:var(--text);font-weight:700;font-size:14px;
-    }
-    .input::placeholder{color:var(--muted2);}
-    .input:focus,.select:focus{border-color:var(--gold);background:#fff;}
-    .select option{background:#fff;color:var(--text);}
-    .actionGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
-    .btn{
-      display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 12px;
-      border-radius:14px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);
-      color:var(--text);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
-      cursor:pointer;text-align:center;
-    }
-    .btn.primary{border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a2208;}
-    .timerList{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-top:14px;}
-    .tCard{
-      flex:0 0 auto;width:260px;border-radius:18px;border:1px solid var(--line);
-      background:var(--surface2);padding:12px;position:relative;box-shadow:var(--shadow);
-    }
-    .tCard.critical{
-      border-color:rgba(198,124,18,0.5);
-      box-shadow:0 0 0 1px rgba(198,124,18,0.22), 0 0 22px rgba(198,124,18,0.14);
-      animation:pulseWarn 1.2s infinite;
-    }
-    .tCard.expired{border-color:rgba(214,69,69,0.45);box-shadow:0 0 0 1px rgba(214,69,69,0.2);}
-    @keyframes pulseWarn{
-      0%,100%{box-shadow:0 0 0 1px rgba(198,124,18,0.18), 0 0 18px rgba(198,124,18,0.10);}
-      50%{box-shadow:0 0 0 1px rgba(198,124,18,0.36), 0 0 24px rgba(198,124,18,0.22);}
-    }
-    .tTag{position:absolute;top:10px;right:10px;padding:5px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
-    .tTag.ok{background:rgba(63,158,77,0.16);border:1px solid rgba(63,158,77,0.4);color:#2e7d3a;}
-    .tTag.warn{background:rgba(198,124,18,0.16);border:1px solid rgba(198,124,18,0.4);color:#a5670f;}
-    .tTag.exp{background:rgba(214,69,69,0.16);border:1px solid rgba(214,69,69,0.4);color:#b83a3a;}
-    .tTag.alarm{background:rgba(198,124,18,0.22);border:1px solid rgba(198,124,18,0.5);color:#8a5a0c;}
-    .tName{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:60px;}
-    .tTime{font-family:"Playfair Display",serif;font-size:32px;font-weight:700;margin-top:6px;line-height:1;}
-    .tMeta{font-size:11px;color:var(--muted);margin-top:6px;}
-    .barWrap{margin-top:10px;height:8px;border-radius:999px;background:rgba(45,38,26,0.10);overflow:hidden;}
-    .barFill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));}
-    .barFill.warn{background:linear-gradient(90deg,var(--warn),var(--gold));}
-    .barFill.exp{background:linear-gradient(90deg,var(--danger),var(--warn));}
-    .tActions{margin-top:10px;display:flex;justify-content:flex-end;}
-    .smallBtn{padding:8px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(45,38,26,0.03);color:var(--text);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;}
-    .smallBtn.danger{border-color:rgba(214,69,69,0.4);background:rgba(214,69,69,0.12);color:var(--danger);}
-    .emptyState{text-align:center;padding:24px;color:var(--muted2);font-size:13px;}
-
-    .cMiniList{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;}
-    .cMiniEvent{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(45,38,26,0.03);border:1px solid var(--line);cursor:pointer;}
-    .cMiniBar{width:5px;height:42px;border-radius:4px;flex:0 0 auto;}
-    .cMiniBar.green{background:var(--ok);}
-    .cMiniBar.yellow{background:var(--warn);}
-    .cMiniBar.red{background:var(--danger);}
-    .cMiniBar.gray{background:rgba(45,38,26,0.3);}
-    .cMiniInfo{flex:1;min-width:0;}
-    .cMiniTitle{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .cMiniMeta{font-size:11px;color:var(--muted);margin-top:3px;}
-    .cMiniEmpty{text-align:center;padding:22px;color:var(--muted2);font-size:13px;}
-    .errBox{padding:12px;background:rgba(214,69,69,0.12);color:var(--danger);border-radius:12px;font-weight:700;font-size:12px;display:none;margin-top:10px;}
-
-    /* ===== MODAL ===== */
-    .modalBack{position:fixed;inset:0;background:rgba(40,32,18,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999;}
-    .modalBack.open{display:flex;}
-    .modal{width:min(700px,100%);border-radius:22px;border:1px solid var(--line2);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;}
-    .modalHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface2);}
-    .modalTitle{font-weight:900;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-    .modalBody{padding:16px;}
-    .mTitle{font-family:"Playfair Display",serif;font-size:26px;font-weight:700;line-height:1.08;}
-    .mMeta{margin-top:8px;font-size:13px;color:var(--muted);font-weight:700;}
-    .mBox{margin-top:12px;border-radius:14px;border:1px solid var(--line);background:rgba(45,38,26,0.03);padding:12px;}
-    .mLabel{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;}
-    .mNote{white-space:pre-wrap;line-height:1.5;color:var(--text);font-size:14px;}
-  </style>
+@media (max-height:620px){.clock{font-size:1.75rem}.nb{min-height:3rem}.preset{min-height:2.625rem}.seg{min-height:2.875rem}}
+@media (orientation:portrait){.board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.1fr)}.presets{grid-template-columns:repeat(5,1fr)}}
+</style>
 </head>
 <body>
-  <div class="shell" id="shell">
+<div class="app">
+  <header class="head">
+    <div class="brand"><small>Kaiser</small><b>Kitchen</b></div>
+    <button class="pill" data-a="loc" id="locPill">Select location</button>
+    <button class="pill hidden" data-a="catering" id="catPill">Catering</button>
+    <div class="sp"></div>
+    <button class="pill warn" data-a="sound" id="soundPill">Tap to enable sound</button>
+    <button class="pill" data-a="awake" id="awakePill">Keep screen on</button>
+    <div><div class="clock" id="clock">--:--</div><div class="clockD" id="clockD">—</div></div>
+  </header>
 
-    <!-- HEADER -->
-    <div class="top">
-      <div class="kicker">KAISER</div>
-      <div class="title">Kitchen Hub</div>
-      <div class="subtitle">Prep, timers and reporting — all in one place</div>
-      <div class="versionPill">Version 3.1</div>
-    </div>
-
-    <!-- STATUS STRIP -->
-    <div class="statusStrip">
-      <div class="stCard">
-        <div class="stLabel">Location</div>
-        <select id="locSelect" class="locSelect">
-          <option value="">Select location…</option>
-          <option>Helsingør</option>
-          <option>Hillerød</option>
-          <option>Farum</option>
-          <option>Hørsholm</option>
-          <option>Vanløse</option>
-          <option>Sydhavnen</option>
-          <option>Waves</option>
-          <option>Nørrebro</option>
-        </select>
-        <div class="stSub" id="locSub">Saved on this device</div>
-      </div>
-      <div class="stCard">
-        <div class="stLabel">Now</div>
-        <div class="stTime" id="nowTime">--:--</div>
-        <div class="controls">
-          <button class="controlBtn" id="clockToggle" type="button">🕐 Clock</button>
-          <button class="controlBtn" id="fsBtn" type="button">⛶ Full</button>
-          <button class="controlBtn" id="wakeBtn" type="button">☀️ Awake</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- BIG CLOCK (opt-in) -->
-    <div class="clockCard" id="clockWrap">
-      <div class="clockTime" id="clockTime">--:--</div>
-      <div class="clockDate" id="clockDate">--</div>
-    </div>
-
-    <!-- ACTIVE TIMERS (always visible — no need to open the Timers panel) -->
-    <div class="miniTimerStrip" id="miniTimerStrip" style="display:none">
-      <div class="miniTimerLabel">🍳 Active timers</div>
-      <div class="miniTimerRow" id="miniTimerRow"></div>
-    </div>
-
-    <!-- GLANCE ROW (Today + Waste side by side on the tablet) -->
-    <div class="glance">
-      <!-- TODAY (any location) -->
-      <section id="todaySection" style="display:none">
-        <div class="gridLabel"><span class="dot"></span> Today</div>
-        <div class="wasteCard">
-          <iframe id="todayFrame" class="todayFrame" src="about:blank" title="Today" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </section>
-
-      <!-- WASTE (Helsingør only) -->
-      <section id="wasteSection" style="display:none">
-        <div class="gridLabel"><span class="dot"></span> Waste Collection · Helsingør</div>
-        <div class="wasteCard">
-          <iframe id="wasteFrame" class="wasteFrame" src="about:blank" title="Waste collection" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </section>
-    </div>
-
-    <!-- CARD GRID -->
-
-    <div class="gridLabel"><span class="dot"></span> Prep &amp; service</div>
-    <div class="cardGrid">
-
-      <div class="toolCard" data-panel="timers" id="card-timers">
-        <div class="cardTop">
-          <div class="cardIcon">🍳</div>
-          <div class="cardBadge neutral" id="badge-timers">0 active</div>
-        </div>
-        <div class="cardTag">Live</div>
-        <div class="cardTitle">Cooking Timers</div>
-        <div class="cardDesc">Start prep timers with quick presets and alarms.</div>
-        <div class="cardOpen">Opens below ▾</div>
-      </div>
-
-      <div class="toolCard" data-url="./MIS.html">
-        <div class="cardTop">
-          <div class="cardIcon">📋</div>
-          <div class="cardBadge neutral">List</div>
-        </div>
-        <div class="cardTag">Prep</div>
-        <div class="cardTitle">Mise en Place</div>
-        <div class="cardDesc">Mise en place overview for the day.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-            <div class="toolCard" data-url="./temp.html">
-        <div class="cardTop">
-          <div class="cardIcon">📋</div>
-          <div class="cardBadge neutral">List</div>
-        </div>
-        <div class="cardTag">Cooling & Reheating Log</div>
-        <div class="cardTitle">Food temperature documentation — self-inspection</div>
-        <div class="cardDesc">Cooling & Reheating Log</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="./cleaning-kitchen.html">
-        <div class="cardTop">
-          <div class="cardIcon">✨</div>
-          <div class="cardBadge neutral">Daily</div>
-        </div>
-        <div class="cardTag">Hygiene</div>
-        <div class="cardTitle">Cleaning</div>
-        <div class="cardDesc">Daily &amp; weekly cleaning checklists.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="./cal.html">
-        <div class="cardTop">
-          <div class="cardIcon">🧮</div>
-          <div class="cardBadge neutral">Ordering</div>
-        </div>
-        <div class="cardTag">Calculator</div>
-        <div class="cardTitle">Takeaway Calculator</div>
-        <div class="cardDesc">Helps you size takeaway orders.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-    </div>
-
-    <div class="gridLabel"><span class="dot"></span> Reference &amp; safety</div>
-    <div class="cardGrid">
-
-      <div class="toolCard" data-url="./opskrifter.html">
-        <div class="cardTop">
-          <div class="cardIcon">📖</div>
-          <div class="cardBadge neutral">Recipes</div>
-        </div>
-        <div class="cardTag">Kaiser recipe book</div>
-        <div class="cardTitle">Kaiser Recipe Book</div>
-        <div class="cardDesc">All our recipes.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="./christmas-menu.html">
-        <div class="cardTop">
-          <div class="cardIcon">🎄</div>
-          <div class="cardBadge">Seasonal</div>
-        </div>
-        <div class="cardTag">Menu</div>
-        <div class="cardTitle">Christmas Menu</div>
-        <div class="cardDesc">Plating guide for every Christmas dish.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="https://nielsendesignpictures-hub.github.io/Allergi/index.html">
-        <div class="cardTop">
-          <div class="cardIcon">🌿</div>
-          <div class="cardBadge neutral">Allergens</div>
-        </div>
-        <div class="cardTag">Safety</div>
-        <div class="cardTitle">Allergy Guide</div>
-        <div class="cardDesc">Check the 14 EU allergens per dish, with safe swaps.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="./emergency-card.html">
-        <div class="cardTop">
-          <div class="cardIcon">🚨</div>
-          <div class="cardBadge alert">112</div>
-        </div>
-        <div class="cardTag">Safety</div>
-        <div class="cardTitle">Emergency</div>
-        <div class="cardDesc">Who to call, addresses, and what to do — fast.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-    </div>
-
-    <div class="gridLabel"><span class="dot"></span> Orders &amp; reporting</div>
-    <div class="cardGrid">
-
-      <div class="toolCard" data-panel="catering" id="card-catering">
-        <div class="cardTop">
-          <div class="cardIcon">🍽️</div>
-          <div class="cardBadge neutral" id="badge-catering">0 today</div>
-        </div>
-        <div class="cardTag">Events</div>
-        <div class="cardTitle">Catering</div>
-        <div class="cardDesc">Today's and upcoming catering orders.</div>
-        <div class="cardOpen">Opens below ▾</div>
-      </div>
-
-      <div class="toolCard" data-url="./kitchen-shift-report.html">
-        <div class="cardTop">
-          <div class="cardIcon">📝</div>
-          <div class="cardBadge neutral">Handover</div>
-        </div>
-        <div class="cardTag">Report</div>
-        <div class="cardTitle">Kitchen Report</div>
-        <div class="cardDesc">Daily kitchen report and shift handover.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-url="./faults-issues.html">
-        <div class="cardTop">
-          <div class="cardIcon">⚒️</div>
-          <div class="cardBadge neutral">Faults</div>
-        </div>
-        <div class="cardTag">Report</div>
-        <div class="cardTitle">Faults &amp; Issues</div>
-        <div class="cardDesc">Report defects or missing items in the kitchen.</div>
-        <div class="cardOpen">Open ↗</div>
-      </div>
-
-      <div class="toolCard" data-panel="supplier" id="card-supplier">
-        <div class="cardTop">
-          <div class="cardIcon">📦</div>
-          <div class="cardBadge neutral" id="badge-supplier">0 open</div>
-        </div>
-        <div class="cardTag">Report</div>
-        <div class="cardTitle">Supplier Issues</div>
-        <div class="cardDesc">Log missing, wrong or poor-quality deliveries.</div>
-        <div class="cardOpen">Opens below ▾</div>
-      </div>
-
-    </div>
-
-    <!-- PANEL: TIMERS -->
-    <section class="panel" id="panel-timers">
-      <div class="panelHead">
-        <div class="panelTitle"><span class="panelDot"></span> Cooking Timers</div>
-        <button class="closePanelBtn" data-close-panel type="button">✕ Close</button>
-      </div>
-      <div class="presetGrid">
-        <button class="presetBtn" type="button" data-preset="Pancakes">🥞 Pancakes</button>
-        <button class="presetBtn" type="button" data-preset="Bacon">🥓 Bacon</button>
-        <button class="presetBtn" type="button" data-preset="Pork">🥩 Pork</button>
-        <button class="presetBtn" type="button" data-preset="Sausages">🌭 Sausages</button>
-        <button class="presetBtn" type="button" data-preset="Toast">🍞 Toast</button>
-        <button class="presetBtn" type="button" data-preset="Butter">🧈 Butter</button>
-        <button class="presetBtn" type="button" data-preset="Mayo">🥣 Mayo</button>
-        <button class="presetBtn" type="button" data-preset="Fries">🍟 Fries</button>
-        <button class="presetBtn" type="button" data-preset="Fresh Eggs">🥚 Fresh Eggs</button>
-      </div>
-      <div class="timerRow">
-        <input id="textInput" class="input" placeholder="Optional note (e.g. tray 2)" />
-      </div>
-      <div class="actionGrid">
-        <button class="btn primary" id="startFreeBtn" type="button">⏰ Start Free</button>
-        <button class="btn" id="clearExpBtn" type="button">🗑️ Clear Expired</button>
-      </div>
-      <div class="timerList" id="timerList">
-        <div class="emptyState">No active timers — start one above</div>
-      </div>
+  <main class="board">
+    <!-- TIMERS -->
+    <section class="panel">
+      <div class="pHead"><div class="pTitle"><span class="pDot"></span>Out of fridge · 3 h</div><div class="pSub" id="tSub">0 active</div></div>
+      <div class="presets" id="presets"></div>
+      <div class="noteRow"><input class="input" id="tNote" placeholder="Note, e.g. tray 2 (optional)" maxlength="40"></div>
+      <div class="pBody"><div class="tGrid" id="tGrid"></div></div>
     </section>
 
-    <!-- PANEL: CATERING -->
-    <section class="panel" id="panel-catering">
-      <div class="panelHead">
-        <div class="panelTitle"><span class="panelDot"></span> Catering Events</div>
-        <div style="display:flex;gap:8px;">
-          <button class="miniBtn" id="refreshCBtn" type="button">Refresh</button>
-          <button class="closePanelBtn" data-close-panel type="button">✕ Close</button>
-        </div>
+    <!-- CLEANING -->
+    <section class="panel">
+      <div class="pHead"><div class="pTitle"><span class="pDot"></span>Cleaning</div><div class="pSub" id="cSub">—</div></div>
+      <div class="segs" id="segs"></div>
+      <div class="pBody" id="cList"></div>
+      <div class="cFoot" id="cFoot">
+        <div class="prog"><span id="cProgTxt">0/0</span><div class="bar"><i id="cBar" style="width:0%"></i></div></div>
+        <input class="input" id="cWho" placeholder="Done by (name)">
+        <button class="btn" data-a="cSend" id="cSendBtn">Send missing</button>
       </div>
-      <div class="cMiniList" id="cMiniList">
-        <div class="cMiniEmpty">Loading...</div>
-      </div>
-      <div class="panelSub" id="cUpdatedLine" style="margin-top:10px;">Last update: —</div>
     </section>
+  </main>
 
-    <!-- PANEL: SUPPLIER -->
-    <section class="panel" id="panel-supplier">
-      <div class="panelHead">
-        <div class="panelTitle"><span class="panelDot"></span> Supplier Issues</div>
-        <button class="closePanelBtn" data-close-panel type="button">✕ Close</button>
-      </div>
-      <div class="timerRow"><input id="supplierNameInput" class="input" placeholder="Supplier name" /></div>
-      <div class="timerRow"><input id="supplierProductInput" class="input" placeholder="Product / item" /></div>
-      <div class="timerRow">
-        <select id="supplierTypeInput" class="select">
-          <option value="">Select issue type</option>
-          <option value="Missing item">Missing item</option>
-          <option value="Wrong item">Wrong item</option>
-          <option value="Poor quality">Poor quality</option>
-          <option value="Damaged item">Damaged item</option>
-          <option value="Wrong quantity">Wrong quantity</option>
-          <option value="Late delivery">Late delivery</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="timerRow"><input id="supplierQtyInput" class="input" placeholder="Quantity affected (optional)" /></div>
-      <div class="timerRow"><input id="supplierDescInput" class="input" placeholder="Short description (optional)" /></div>
-      <div class="timerRow"><button class="btn primary" id="submitSupplierBtn" type="button">📦 Report Issue</button></div>
-      <div class="errBox" id="supplierMsg" style="display:none;"></div>
-      <div class="panelSub" style="margin-top:14px;">Latest issues</div>
-      <div class="cMiniList" id="supplierList"><div class="cMiniEmpty">No supplier issues yet</div></div>
-    </section>
+  <nav class="nav">
+    <button class="nb dark" data-a="reports">Report</button>
+    <button class="nb" data-a="open" data-u="./temp.html" data-t="Cooling & reheating log">Temperature log</button>
+    <button class="nb" data-a="open" data-u="./MIS.html" data-t="Mise en place">Mise en place</button>
+    <button class="nb" data-a="open" data-u="./opskrifter.html" data-t="Recipe book">Recipes</button>
+    <button class="nb" data-a="open" data-u="https://nielsendesignpictures-hub.github.io/Allergi/index.html" data-t="Allergy guide">Allergens</button>
+    <button class="nb" data-a="more">More</button>
+  </nav>
+</div>
 
+<!-- MODULE VIEWER: timers keep running and alarming on top -->
+<div class="viewer" id="viewer">
+  <div class="vBar">
+    <button class="btn" data-a="closeViewer">← Back to board</button>
+    <div class="vTitle" id="vTitle">—</div>
+    <div class="vTimers" id="vTimers"></div>
   </div>
+  <iframe class="vFrame" id="vFrame" src="about:blank" referrerpolicy="no-referrer"></iframe>
+</div>
 
-  <!-- CATERING MODAL -->
-  <div class="modalBack" id="cModalBack" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cModalTitle">
-      <div class="modalHead">
-        <div class="modalTitle" id="cModalTitle">Catering Details</div>
-        <button class="controlBtn" id="closeCModalBtn" type="button">✕ Close</button>
-      </div>
-      <div class="modalBody">
-        <div class="mTitle" id="mTitle">—</div>
-        <div class="mMeta" id="mMeta">—</div>
-        <div class="mBox"><div class="mLabel">Customer</div><div class="mNote" id="mCustomer">—</div></div>
-        <div class="mBox"><div class="mLabel">Guests</div><div class="mNote" id="mGuests">—</div></div>
-        <div class="mBox"><div class="mLabel">Note</div><div class="mNote" id="mNote">—</div></div>
-      </div>
-    </div>
-  </div>
+<div class="alarmBar" id="alarmBar"><b id="alarmTxt">—</b><button class="btn" data-a="alarmOk">OK</button></div>
+<div class="ov" id="ov"><div class="modal" id="mod"></div></div>
+<iframe name="sendTarget" id="sendTarget" class="hidden" title="send"></iframe>
 
-  <iframe name="saveTarget" style="display:none;width:0;height:0;border:0;"></iframe>
+<script>
+(() => {
+"use strict";
+/* ===== CONFIG ===== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8ztJIUOk-4GkhkTwHbpJiSOi7uJjPivpWc5skVr0KXJ1m-j3dcVNF3BSe3sbnWIds/exec";
+const CLEAN_MAIL = "https://formsubmit.co/6a45e9587d47fb185f4ab36d6632672b";
+const LOC_KEY = "kaiser_kitchenpct_loc";               // same key as the café hub
+const TIMER_KEY = "kaiser_3timer_v5_supplier";         // unchanged: running timers survive the update
+const TIMER_ALARM_KEY = "kaiser_timer_alarm_fired_v5_supplier";
+const CACHE_C_KEY = "kaiser_cache_catering_v5_supplier";
+const WHO_KEY = "kaiser_kitchen_board_who_v1";
+const DURATION = 3*60*60*1000, WARN30 = 30*60*1000, WARN15 = 15*60*1000;
+const AUTO_REMOVE = 3*60*60*1000;                      // expired timers disappear after 3 h
+const REPEAT_MS = 30*1000;                             // expired alarm repeats until "Discarded"
+const LOCS = ["Helsingør","Hillerød","Farum","Hørsholm","Vanløse","Sydhavnen","Waves","Nørrebro"];
+const PRESETS = ["Pancakes","Bacon","Pork","Sausages","Toast","Butter","Mayo","Fries","Fresh Eggs"];
+const LOCALE = "en-GB";
 
- <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8ztJIUOk-4GkhkTwHbpJiSOi7uJjPivpWc5skVr0KXJ1m-j3dcVNF3BSe3sbnWIds/exec";
-  const LOC_KEY = "kaiser_kitchenpct_loc";
-  const TIMER_KEY = "kaiser_3timer_v5_supplier";
-  const CLOCK_KEY = "kaiser_clock_visible_v5_supplier";
-  const TIMER_ALARM_KEY = "kaiser_timer_alarm_fired_v5_supplier";
-  const CACHE_C_KEY = "kaiser_cache_catering_v5_supplier";
-  const DEFAULT_DURATION_MS = 3 * 60 * 60 * 1000;
-  const WARN_30_MS = 30 * 60 * 1000;
-  const WARN_15_MS = 15 * 60 * 1000;
-  const AUTO_REMOVE_EXPIRED_AFTER_MS = 3 * 60 * 60 * 1000;
-  const GREEN_HOURS = 48;
-  const YELLOW_HOURS = 168;
-  const LOCALE = "en-GB";
-  const WASTE_URL = "./waste-collection.html";   // rename the waste file to this, or change here
-  const TODAY_URL = "./today.html";              // the Today aggregator card
+/* ===== CLEANING LISTS (copied 1:1 from cleaning-kitchen.html) ===== */
+const BASE_LIST = {
+  morning: [
+    "Check if cleaning was done the night before (floor, fridge handles, dishwasher machine, paper, soap)",
+    "Unpack BC ASAP (always first priority)",
+    "Trash out + cardboard boxes",
+    "Refill soap and paper whenever it runs out (one backup at Royal fridge)"
+  ],
+  everyday: [
+    "Sweep and wash floor",
+    "Clean all tables with soap and spray with disinfectant",
+    "Clean fridge handles (big and small)",
+    "Trash out",
+    "Clean stove and under the stove",
+    "Grill cleaning",
+    "Refill soap and paper whenever it runs out (one backup at Royal fridge)"
+  ],
+  everynight: [
+    "Floor – also under fridges",
+    "All tables",
+    "Fridge handles (big and small)",
+    "Trash out",
+    "Stove and under the stove",
+    "Grill cleaning"
+  ],
+  weekly: {
+    mon: ["All shelves in the kitchen – clean and organize"],
+    tue: ["Small fridge – inside"],
+    wed: ["Dishwasher machine – inside & outside deep cleaning"],
+    thu: ["Stove & oven – outside & inside deep + hallway (dishwasher area)"],
+    fri: ["Green section"],
+    sat: ["Big fridges + ice cube machine"],
+    sun: ["Big fridges + ice cube machine"]
+  }
+};
+const HORS_WEEKEND = ["Everything","Shelves","Fridges (small + big) + deep clean","Dishwashing area (deep)","Ventilation (deep)","Oven (deep)","Under the fridge, oven and grill","Depot","Depot floor","Wash all pots/pans hanging in the hot section","Wash all fryer baskets + souch baskets","Change all dirty boxes","Green section","All sinks","Basement","Stegt flæsk stand","Outside oil area"];
+const LISTS = {
+  list1: BASE_LIST,
+  list_horsholm: { ...BASE_LIST, weekly: {
+    mon: ["Check all cleaning is done from the weekend","All shelves (hot, cold and backup sections)","Deep fryer","Green fridge"],
+    tue: ["Normal cleaning (as usual)","Big fridges"],
+    wed: ["Ventilation cleaning","Oven","Below grill and stove"],
+    thu: ["Deep fryer","Dishwashing area"],
+    fri: ["Depot (basic)","Basic cleaning"],
+    sat: HORS_WEEKEND.slice(), sun: HORS_WEEKEND.slice()
+  }},
+  list_farum: { ...BASE_LIST, weekly: {
+    mon: ["Hot/cold section shelves","Deep fryer","Organize depot"],
+    tue: [], wed: [],
+    thu: ["Deep fryer","Ventilation (not deep cleaning)","Dishwasher area"],
+    fri: ["Dishwasher area","Shelves","Trash bins"],
+    sat: ["Green section","Dishwasher area (DEEP)","Trash bins","Sinks"],
+    sun: ["Big fridges","Ventilation (DEEP)","Shelves","Small fridges and oven","Trash bins","Door and tray stand","Kitchen door"]
+  }}
+};
+const LOCATION_TO_LIST = {
+  "Café Kaiser Vanløse":"list1","Café Kaiser Hillerød":"list1","Café Kaiser Helsingør":"list1",
+  "Café Kaiser Hørsholm":"list_horsholm","Café Kaiser Farum":"list_farum","Café Kaiser Sydhavnen":"list_farum"
+};
+const DAYS = [["sun","Sunday"],["mon","Monday"],["tue","Tuesday"],["wed","Wednesday"],["thu","Thursday"],["fri","Friday"],["sat","Saturday"]];
+const SECS = [["morning","Morning","M"],["everyday","Day","D"],["everynight","Night","N"],["weekly","Weekly","W"]];
+const CK = "kaiser_kitchen_clean_2024_v2";            // same keys as cleaning-kitchen.html
 
-  const $ = id => document.getElementById(id);
-  const nowTs = () => Date.now();
-  const clamp01 = x => Math.max(0, Math.min(1, x));
-
-  function escapeHtml(s){
-    return String(s||"").replace(/[&<>"']/g, c =>
-      ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
-  }
-  function fmtHHMMSS(ms){
-    const s = Math.max(0, Math.floor(ms/1000));
-    const hh = String(Math.floor(s/3600)).padStart(2,"0");
-    const mm = String(Math.floor((s%3600)/60)).padStart(2,"0");
-    const ss = String(s%60).padStart(2,"0");
-    return `${hh}:${mm}:${ss}`;
-  }
-  function isoTodayLocal(){
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  }
-  function fmtDateTime(ts){
-    if (!ts || !isFinite(ts)) return "—";
-    return new Date(ts).toLocaleString(LOCALE, {
-      day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false
-    });
-  }
-  function colorFor(h){
-    if (!isFinite(h) || h < 0) return "gray";
-    if (h <= GREEN_HOURS) return "green";
-    if (h <= YELLOW_HOURS) return "yellow";
-    return "red";
-  }
-  function parseLocalDateTime(dateStr, timeStr){
-    if (!dateStr) return NaN;
-    const t = (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) ? timeStr : "12:00";
-    const [y,m,d] = String(dateStr).split("-").map(Number);
-    const [hh,mm] = String(t).split(":").map(Number);
-    if (!y || !m || !d) return NaN;
-    return new Date(y, m-1, d, hh||0, mm||0, 0, 0).getTime();
-  }
-  function sameYMD(a,b){ return String(a||"").trim() === String(b||"").trim(); }
-  function normalizeLoc(s){
-    return String(s||"").toLowerCase()
-      .replace(/café/g,"cafe").replace(/kaiser/g,"")
-      .replace(/[^\p{L}\p{N}]+/gu," ").trim();
-  }
-  function locMatches(a,b){
-    const na = normalizeLoc(a), nb = normalizeLoc(b);
-    return na === nb || na.includes(nb) || nb.includes(na);
-  }
-  function saveCache(key,data){ try{ localStorage.setItem(key, JSON.stringify({ts:Date.now(),data})); }catch(_){} }
-  function loadCache(key){
-    try{
-      const raw = localStorage.getItem(key);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.data) return null;
-      return parsed;
-    }catch(_){ return null; }
-  }
-  const LOCATIONS = ["Helsingør","Hillerød","Farum","Hørsholm","Vanløse","Sydhavnen"];
-  function getLoc(){
-    // Priority: ?loc= in the URL wins and is remembered; otherwise use the saved location.
-    const qsLoc = new URLSearchParams(location.search).get("loc");
-    if (qsLoc && qsLoc.trim()) localStorage.setItem(LOC_KEY, qsLoc.trim());
-    return localStorage.getItem(LOC_KEY) || "";
-  }
-  function setLoc(loc){
-    loc = (loc || "").trim();
-    if (loc) localStorage.setItem(LOC_KEY, loc);
-    else localStorage.removeItem(LOC_KEY);
-    refreshLocation();
-  }
-  // Point the dropdown at the current location, then refresh everything that depends on it.
-  function syncLocPicker(){
-    const loc = getLoc();
-    const sel = $("locSelect");
-    if (!sel) return;
-    // match case-insensitively so a saved "helsingør" still selects the right option
-    const match = LOCATIONS.find(l => l.toLowerCase() === loc.toLowerCase());
-    sel.value = match || "";
-    $("locSub").textContent = loc ? "Saved on this device" : "Pick a location to start";
-  }
-  function refreshLocation(){
-    syncLocPicker();
-    initTodayCard();
-    initWasteCard();
-    loadCateringMini();
-    loadSupplierIssues();
-  }
-  function jsonp(url, params = {}){
-    return new Promise((resolve,reject)=>{
-      const cb = "__cb_" + Math.random().toString(16).slice(2);
-      const qs = new URLSearchParams({ ...params, callback: cb }).toString();
-      const src = url + (url.includes("?") ? "&" : "?") + qs;
-      const s = document.createElement("script");
-      const t = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 15000);
-      function cleanup(){
-        clearTimeout(t);
-        try{ delete window[cb]; }catch(_){}
-        if (s.parentNode) s.parentNode.removeChild(s);
-      }
-      window[cb] = data => { cleanup(); resolve(data); };
-      s.src = src; s.async = true;
-      s.onerror = ()=>{ cleanup(); reject(new Error("load error")); };
-      document.body.appendChild(s);
-    });
-  }
-
-  /* ===== TODAY CARD (any location) ===== */
-  function initTodayCard(){
-    const loc = getLoc();
-    const section = $("todaySection");
-    if (!section) return;
-    if (loc){
-      $("todayFrame").src = TODAY_URL + "?loc=" + encodeURIComponent(loc);
-      section.style.display = "block";
-    } else {
-      section.style.display = "none";
-      $("todayFrame").src = "about:blank";
-    }
-  }
-
-  /* ===== WASTE CARD (Helsingør only) ===== */
-  function initWasteCard(){
-    const loc = getLoc();
-    const section = $("wasteSection");
-    if (!section) return;
-    if (loc && locMatches(loc, "Helsingør")){
-      $("wasteFrame").src = WASTE_URL + "?loc=" + encodeURIComponent("Helsingør");
-      section.style.display = "block";
-    } else {
-      section.style.display = "none";
-      $("wasteFrame").src = "about:blank";
-    }
-  }
-
-  /* ===== CLOCK ===== */
-  let clockVisible = localStorage.getItem(CLOCK_KEY) === "true";  // big clock is opt-in; the status strip always shows the time
-  function updateClock(){
-    const d = new Date();
-    const t = d.toLocaleTimeString(LOCALE, { hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false });
-    $("clockTime").textContent = t;
-    $("nowTime").textContent = d.toLocaleTimeString(LOCALE, { hour:"2-digit", minute:"2-digit", hour12:false });
-    $("clockDate").textContent = d.toLocaleDateString(LOCALE, { weekday:"long", day:"numeric", month:"long", year:"numeric" });
-  }
-  function toggleClock(){
-    clockVisible = !clockVisible;
-    localStorage.setItem(CLOCK_KEY, String(clockVisible));
-    updateClockUI();
-  }
-  function updateClockUI(){
-    $("clockWrap").classList.toggle("show", clockVisible);
-    $("clockToggle").classList.toggle("on", clockVisible);
-  }
-
-  /* ===== CATERING ===== */
-  let currentCateringEvents = [];
-  function transformOrdersToEvents(orders, loc){
-    const todayYMD = isoTodayLocal();
-    const startOfToday = parseLocalDateTime(todayYMD, "00:00");
-    return (orders || [])
-      .filter(o => locMatches(o.location, loc))
-      .map(o => {
-        const date = String(o.deliveryDate || "").trim();
-        const time = (o.deliveryTime && /^\d{2}:\d{2}$/.test(o.deliveryTime)) ? o.deliveryTime : "12:00";
-        const ts = parseLocalDateTime(date, time);
-        return {
-          title: o.customerName || "Catering",
-          customerName: o.customerName || "—",
-          date, time,
-          guests: o.guests || 0,
-          note: o.note || "",
-          status: o.status || "Confirmed",
-          location: o.location || "",
-          ts,
-          isToday: sameYMD(date, todayYMD)
-        };
-      })
-      .filter(ev => isFinite(ev.ts) && ev.ts >= startOfToday)
-      .sort((a,b)=> a.ts - b.ts)
-      .slice(0,5);
-  }
-  function setBadge(id, text, cls){
-    const el = $(id);
-    el.textContent = text;
-    el.className = "cardBadge " + (cls || "neutral");
-  }
-  function renderCateringEvents(events, sourceLabel = "Live", updatedTs = Date.now()){
-    currentCateringEvents = Array.isArray(events) ? events : [];
-    const todayCount = currentCateringEvents.filter(e => e.isToday).length;
-    if (todayCount > 0) setBadge("badge-catering", todayCount + " today", "warn");
-    else setBadge("badge-catering", currentCateringEvents.length + " upcoming", "neutral");
-
-    if (!currentCateringEvents.length){
-      $("cMiniList").innerHTML = '<div class="cMiniEmpty">📅 No events today / upcoming</div>';
-      $("cUpdatedLine").textContent = "Last update: " + fmtDateTime(updatedTs) + (sourceLabel === "Offline" ? " (cached)" : "");
-      return;
-    }
-    $("cMiniList").innerHTML = currentCateringEvents.map((ev, index)=>{
-      const h = (ev.ts - Date.now()) / (3600*1000);
-      const col = colorFor(h);
-      const dateStr = ev.date ? ev.date.split("-").reverse().join("/") : "--/--/----";
-      const todayBadge = ev.isToday ? " • Today" : "";
-      return `
-        <div class="cMiniEvent" data-catering-index="${index}">
-          <div class="cMiniBar ${col}"></div>
-          <div class="cMiniInfo">
-            <div class="cMiniTitle">${escapeHtml(ev.customerName || ev.title || "Catering")}</div>
-            <div class="cMiniMeta">📅 ${dateStr} ⏰ ${escapeHtml(ev.time)} • 👥 ${escapeHtml(ev.guests)}${todayBadge}</div>
-          </div>
-        </div>`;
-    }).join("");
-    $("cUpdatedLine").textContent = "Last update: " + fmtDateTime(updatedTs) + (sourceLabel === "Offline" ? " (cached)" : "");
-  }
-  async function loadCateringMini(){
-    const loc = getLoc();
-    if (!loc){
-      $("cMiniList").innerHTML = '<div class="cMiniEmpty">📍 No location set</div>';
-      $("cUpdatedLine").textContent = "Last update: —";
-      setBadge("badge-catering", "no loc", "neutral");
-      return;
-    }
-    try{
-      const data = await jsonp(SCRIPT_URL, { action: "getOrders" });
-      if (!data || !data.ok || !Array.isArray(data.orders)) throw new Error("No catering data");
-      const events = transformOrdersToEvents(data.orders, loc);
-      renderCateringEvents(events, "Live", Date.now());
-      saveCache(CACHE_C_KEY, { orders: data.orders, loc });
-    }catch(e){
-      const cached = loadCache(CACHE_C_KEY);
-      if (cached && cached.data && Array.isArray(cached.data.orders)){
-        const events = transformOrdersToEvents(cached.data.orders, loc);
-        renderCateringEvents(events, "Offline", cached.ts);
-      }else{
-        $("cMiniList").innerHTML = '<div class="cMiniEmpty">❌ Error loading</div>';
-        $("cUpdatedLine").textContent = "Last update: —";
-        setBadge("badge-catering", "error", "alert");
-      }
-    }
-  }
-  function openCateringModal(index){
-    const ev = currentCateringEvents[index];
-    if (!ev) return;
-    $("mTitle").textContent = ev.location ? `Café Kaiser ${ev.location}` : "Catering";
-    $("mMeta").textContent = `${ev.date ? ev.date.split("-").reverse().join("/") : "—"} at ${ev.time || "—"} • Status: ${ev.status || "Confirmed"}`;
-    $("mCustomer").textContent = ev.customerName || "—";
-    $("mGuests").textContent = String(ev.guests || "—");
-    $("mNote").textContent = ev.note || "No note";
-    $("cModalBack").classList.add("open");
-    $("cModalBack").setAttribute("aria-hidden","false");
-  }
-  function closeCateringModal(){
-    $("cModalBack").classList.remove("open");
-    $("cModalBack").setAttribute("aria-hidden","true");
-  }
-
-  /* ===== TIMERS ===== */
-  let audioReady = false;
-  function loadTimers(){
-    try{
-      const raw = localStorage.getItem(TIMER_KEY);
-      if (!raw) return [];
-      const obj = JSON.parse(raw);
-      return Array.isArray(obj.timers) ? obj.timers : [];
-    }catch(e){ return []; }
-  }
-  function saveTimers(timers){ localStorage.setItem(TIMER_KEY, JSON.stringify({ timers: timers || [] })); }
-  function loadAlarmState(){
-    try{
-      const parsed = JSON.parse(localStorage.getItem(TIMER_ALARM_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
-    }catch(e){ return {}; }
-  }
-  function saveAlarmState(state){ localStorage.setItem(TIMER_ALARM_KEY, JSON.stringify(state || {})); }
-  function cleanupAlarmState(timers){
-    const ids = new Set((timers||[]).map(t => t.id));
-    const state = loadAlarmState();
-    let changed = false;
-    Object.keys(state).forEach(id => { if (!ids.has(id)){ delete state[id]; changed = true; } });
-    if (changed) saveAlarmState(state);
-  }
-  function autoRemoveVeryOldExpiredTimers(){
-    const timers = loadTimers();
-    const cutoff = nowTs() - AUTO_REMOVE_EXPIRED_AFTER_MS;
-    const kept = timers.filter(t => (t.expiresAt || 0) > cutoff);
-    if (kept.length !== timers.length){ saveTimers(kept); cleanupAlarmState(kept); }
-  }
-  function uid(){ return Math.random().toString(16).slice(2) + "_" + Date.now().toString(16); }
-  function addTimer(durationMs, forcedName = ""){
-    const text = ($("textInput").value || "").trim();
-    const name = forcedName ? (text ? `${forcedName} – ${text}` : forcedName) : (text || "Free timer");
-    const timers = loadTimers();
-    const newTimer = { id: uid(), name: name || "Unnamed", startedAt: nowTs(), durationMs, expiresAt: nowTs() + durationMs };
-    timers.push(newTimer);
-    saveTimers(timers);
-    const fired = loadAlarmState();
-    fired[newTimer.id] = { warn30:false, warn15:false };
-    saveAlarmState(fired);
-    $("textInput").value = "";
-    renderTimers();
-  }
-  function stopTimer(id){
-    if (confirm("Stop this timer?")){
-      saveTimers(loadTimers().filter(t => t.id !== id));
-      const fired = loadAlarmState();
-      delete fired[id]; saveAlarmState(fired);
-      renderTimers();
-    }
-  }
-  function clearExpired(){
-    const timers = loadTimers();
-    const active = timers.filter(t => (t.expiresAt || 0) > nowTs());
-    const removed = timers.length - active.length;
-    saveTimers(active);
-    cleanupAlarmState(active);
-    renderTimers();
-    if (removed > 0) alert(`Removed ${removed} expired timer(s)`);
-  }
-  function timerState(t){
-    const left = (t.expiresAt || 0) - nowTs();
-    if (left <= 0) return "exp";
-    if (left <= WARN_15_MS) return "alarm";
-    if (left <= WARN_30_MS) return "warn";
-    return "ok";
-  }
-  function timerPriority(t){
-    const left = (t.expiresAt || 0) - nowTs();
-    if (left <= 0) return 0;
-    if (left <= WARN_15_MS) return 1;
-    if (left <= WARN_30_MS) return 2;
-    return 3;
-  }
-  function renderTimers(){
-    autoRemoveVeryOldExpiredTimers();
-    const list = $("timerList");
-    const timers = loadTimers().sort((a,b)=>{
-      const pa = timerPriority(a), pb = timerPriority(b);
-      if (pa !== pb) return pa - pb;
-      return (a.expiresAt || 0) - (b.expiresAt || 0);
-    });
-    const activeCount = timers.filter(t => (t.expiresAt||0) > nowTs()).length;
-    setBadge("badge-timers", activeCount + " active", activeCount > 0 ? "" : "neutral");
-    if (!timers.length){
-      list.innerHTML = '<div class="emptyState">No active timers — start one above</div>';
-      return;
-    }
-    list.innerHTML = timers.map(t => {
-      const left = (t.expiresAt || 0) - nowTs();
-      const st = timerState(t);
-      const pct = clamp01(left / (t.durationMs || DEFAULT_DURATION_MS)) * 100;
-      const cardClass = st === "alarm" ? "critical" : st === "exp" ? "expired" : "";
-      const tagText = st === "exp" ? "EXPIRED" : st === "alarm" ? "🔔 15 MIN" : st === "warn" ? "⚠️ 30 MIN" : "✓ OK";
-      return `
-        <div class="tCard ${cardClass}">
-          <div class="tTag ${st === "exp" ? "exp" : st === "alarm" ? "alarm" : st === "warn" ? "warn" : "ok"}">${tagText}</div>
-          <div class="tName">${escapeHtml(t.name)}</div>
-          <div class="tTime">${st === "exp" ? "00:00:00" : fmtHHMMSS(left)}</div>
-          <div class="tMeta">Ends: ${new Date(t.expiresAt).toLocaleTimeString(LOCALE, { hour:"2-digit", minute:"2-digit", hour12:false })}</div>
-          <div class="barWrap">
-            <div class="barFill ${st === "exp" ? "exp" : (st === "warn" || st === "alarm") ? "warn" : ""}" style="width:${st === "exp" ? 100 : pct}%"></div>
-          </div>
-          <div class="tActions">
-            <button class="smallBtn danger" type="button" data-stop-id="${escapeHtml(t.id)}">🛑 Stop</button>
-          </div>
-        </div>`;
-    }).join("");
-  }
-  // Always-visible strip above the fold — same data as the Timers panel, no need to open it.
-  function renderMiniTimers(){
-    const strip = $("miniTimerStrip");
-    const row = $("miniTimerRow");
-    if (!strip || !row) return;
-    const timers = loadTimers().sort((a,b)=>{
-      const pa = timerPriority(a), pb = timerPriority(b);
-      if (pa !== pb) return pa - pb;
-      return (a.expiresAt || 0) - (b.expiresAt || 0);
-    });
-    if (!timers.length){ strip.style.display = "none"; row.innerHTML = ""; return; }
-    strip.style.display = "block";
-    row.innerHTML = timers.map(t=>{
-      const left = (t.expiresAt || 0) - nowTs();
-      const st = timerState(t);
-      return `
-        <div class="miniChip ${st}" data-open-timers="1" title="${escapeHtml(t.name)}">
-          <span class="dot"></span>
-          <span class="info">
-            <span class="name">${escapeHtml(t.name)}</span>
-            <span class="time">${st === "exp" ? "00:00" : fmtHHMMSS(left).slice(0,5)}</span>
-          </span>
-        </div>`;
-    }).join("");
-  }
-  function enableAudio(){
-    if (audioReady) return;
-    audioReady = true;
-    try{
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume().catch(()=>{});
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.01);
-      setTimeout(()=>{ try{ ctx.close(); }catch(_){} }, 100);
-    }catch(_){}
-  }
-  function vibrateIfPossible(){ if ("vibrate" in navigator){ try{ navigator.vibrate([180,80,180]); }catch(_){} } }
-  function playAlarmPattern(){
-    if (!audioReady) return;
-    try{
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume().catch(()=>{});
-      const notes = [
-        { f:1047, d:0.18, g:0.28 }, { f:1318, d:0.18, g:0.28 }, { f:1568, d:0.22, g:0.30 },
-        { f:1318, d:0.18, g:0.28 }, { f:1047, d:0.25, g:0.30 }
-      ];
-      let start = ctx.currentTime;
-      notes.forEach(n => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(n.f, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(n.g, start + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(start); osc.stop(start + n.d);
-        start += n.d + 0.04;
-      });
-      setTimeout(()=>{ try{ ctx.close(); }catch(_){} }, 1800);
-    }catch(_){}
-  }
-  function playAlarm(){ vibrateIfPossible(); playAlarmPattern(); }
-  function checkTimerAlarms(){
-    const timers = loadTimers();
-    const fired = loadAlarmState();
-    let changed = false;
-    timers.forEach(t => {
-      const left = (t.expiresAt || 0) - nowTs();
-      if (!fired[t.id] || typeof fired[t.id] !== "object"){ fired[t.id] = { warn30:false, warn15:false }; changed = true; }
-      if (left > WARN_15_MS && left <= WARN_30_MS && !fired[t.id].warn30){ playAlarm(); fired[t.id].warn30 = true; changed = true; }
-      if (left > 0 && left <= WARN_15_MS && !fired[t.id].warn15){ playAlarm(); fired[t.id].warn15 = true; changed = true; }
-    });
-    if (changed) saveAlarmState(fired);
-    cleanupAlarmState(timers);
-  }
-
-  /* ===== SUPPLIER ISSUES ===== */
-  async function loadSupplierIssues(){
-    const loc = getLoc();
-    if (!loc){
-      $("supplierList").innerHTML = '<div class="cMiniEmpty">📍 No location set</div>';
-      setBadge("badge-supplier", "no loc", "neutral");
-      return;
-    }
-    try{
-      const data = await jsonp(SCRIPT_URL, { action: "getSupplierIssues", loc: "Café Kaiser " + loc });
-      if (!data || !data.ok || !Array.isArray(data.issues) || !data.issues.length){
-        $("supplierList").innerHTML = '<div class="cMiniEmpty">📦 No supplier issues yet</div>';
-        setBadge("badge-supplier", "0 open", "neutral");
-        return;
-      }
-      setBadge("badge-supplier", data.issues.length + " open", "alert");
-      $("supplierList").innerHTML = data.issues.map(issue => `
-        <div class="cMiniEvent">
-          <div class="cMiniBar red"></div>
-          <div class="cMiniInfo">
-            <div class="cMiniTitle">${escapeHtml(issue.supplierName)} – ${escapeHtml(issue.productName)}</div>
-            <div class="cMiniMeta">⚠️ ${escapeHtml(issue.issueType)}${issue.quantityAffected ? " • Qty: " + escapeHtml(issue.quantityAffected) : ""}</div>
-          </div>
-        </div>`).join("");
-    }catch(e){
-      $("supplierList").innerHTML = '<div class="cMiniEmpty">❌ Error loading</div>';
-      setBadge("badge-supplier", "error", "alert");
-    }
-  }
-  function showSupplierMsg(msg, isErr = false){
-    const box = $("supplierMsg");
-    box.textContent = msg;
-    box.style.display = "block";
-    box.style.background = isErr ? "rgba(214,69,69,0.12)" : "rgba(63,158,77,0.14)";
-    box.style.color = isErr ? "var(--danger)" : "var(--ok)";
-  }
-  function submitSupplierIssue(){
-    const loc = getLoc();
-    const supplierName = ($("supplierNameInput").value || "").trim();
-    const productName = ($("supplierProductInput").value || "").trim();
-    const issueType = ($("supplierTypeInput").value || "").trim();
-    const quantityAffected = ($("supplierQtyInput").value || "").trim();
-    const description = ($("supplierDescInput").value || "").trim();
-    const date = isoTodayLocal();
-    if (!loc){ showSupplierMsg("No location set", true); return; }
-    if (!supplierName || !productName || !issueType){ showSupplierMsg("Please fill supplier, product and issue type", true); return; }
-    const form = document.createElement("form");
-    form.method = "POST"; form.action = SCRIPT_URL; form.target = "saveTarget"; form.style.display = "none";
-    const fields = {
-      action: "addSupplierIssue", date,
-      location: "Café Kaiser " + loc,
-      supplierName, productName, issueType, quantityAffected, description
-    };
-    Object.keys(fields).forEach(key => {
-      const input = document.createElement("input");
-      input.type = "hidden"; input.name = key; input.value = fields[key];
-      form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    form.submit();
-    setTimeout(()=>{
-      form.remove();
-      $("supplierNameInput").value = ""; $("supplierProductInput").value = "";
-      $("supplierTypeInput").value = ""; $("supplierQtyInput").value = ""; $("supplierDescInput").value = "";
-      showSupplierMsg("✅ Supplier issue reported");
-      loadSupplierIssues();
-    }, 1200);
-  }
-
-  /* ===== CARDS / PANELS / TOOLS ===== */
-  let activePanel = "";
-
-  function closeAllPanels(){
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("open"));
-    document.querySelectorAll(".toolCard").forEach(c => c.classList.remove("active"));
-    activePanel = "";
-  }
-  function openPanel(name){
-    if (activePanel === name){ closeAllPanels(); return; }
-    closeAllPanels();
-    const panel = $("panel-" + name);
-    if (!panel) return;
-    panel.classList.add("open");
-    $("card-" + name).classList.add("active");
-    activePanel = name;
-    panel.scrollIntoView({ behavior:"smooth", block:"start" });
-    if (name === "catering") loadCateringMini();
-    if (name === "supplier") loadSupplierIssues();
-  }
-  // Tools are full-page modules — open them as a page, carrying the location through.
-  function openTool(url){
-    if (!url) return;
-    const loc = getLoc();
-    const full = url + (loc ? (url.includes("?") ? "&" : "?") + "loc=" + encodeURIComponent(loc) : "");
-    window.location.href = full;
-  }
-
-  /* ===== FULLSCREEN / WAKE ===== */
-  let wakeLock = null;
-  async function toggleFullscreen(){
-    try{
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      else await document.exitFullscreen();
-    }catch(_){}
-  }
-  async function toggleWakeLock(){
-    try{
-      if (!("wakeLock" in navigator)){ alert("Wake Lock not supported on this device"); return; }
-      if (wakeLock){ await wakeLock.release(); wakeLock = null; $("wakeBtn").classList.remove("on"); return; }
-      wakeLock = await navigator.wakeLock.request("screen");
-      $("wakeBtn").classList.add("on");
-      wakeLock.onrelease = ()=>{ wakeLock = null; $("wakeBtn").classList.remove("on"); };
-    }catch(_){ alert("Could not enable wake lock"); }
-  }
-
-  /* ===== EVENT WIRING ===== */
-  document.addEventListener("click", enableAudio, { once:true });
-  document.addEventListener("touchstart", enableAudio, { once:true });
-
-  document.querySelectorAll(".toolCard").forEach(card => {
-    card.addEventListener("click", () => {
-      if (card.dataset.panel) openPanel(card.dataset.panel);
-      else if (card.dataset.url) openTool(card.dataset.url);
-    });
+/* ===== HELPERS ===== */
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{return localStorage.getItem(k);}catch{return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch{} }, del(k){ try{localStorage.removeItem(k);}catch{} } };
+const parse = r => { try{ return r ? JSON.parse(r) : null; }catch{ return null; } };
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const now = () => Date.now();
+const isoToday = () => { const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+const hhmm = ts => { const d=new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+function fmtLeft(ms){ const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h ? h+":"+pad(m)+":"+pad(x) : pad(m)+":"+pad(x); }
+function isoWeekKey(date){
+  const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())); const n=d.getUTCDay()||7;
+  d.setUTCDate(d.getUTCDate()+4-n); const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  return d.getUTCFullYear()+"-W"+pad(Math.ceil(((d-y0)/86400000+1)/7));
+}
+function getLoc(){ const q=new URLSearchParams(location.search).get("loc"); if(q&&q.trim()) store.set(LOC_KEY,q.trim()); return store.get(LOC_KEY)||""; }
+const cleanLoc = () => { const l=getLoc(); return l ? "Café Kaiser "+(l==="Enghave Brygge"?"Sydhavnen":l) : ""; };
+function jsonp(url,params={}){
+  return new Promise((res,rej)=>{
+    const cb="__cb_"+Math.random().toString(16).slice(2), s=document.createElement("script");
+    const t=setTimeout(()=>{done();rej(new Error("timeout"));},15000);
+    function done(){ clearTimeout(t); try{delete window[cb];}catch{} s.remove(); }
+    window[cb]=d=>{done();res(d);};
+    s.onerror=()=>{done();rej(new Error("load"));};
+    s.src=url+(url.includes("?")?"&":"?")+new URLSearchParams({...params,callback:cb});
+    document.body.appendChild(s);
   });
-  document.querySelectorAll("[data-close-panel]").forEach(btn => {
-    btn.addEventListener("click", (e)=>{ e.stopPropagation(); closeAllPanels(); });
-  });
+}
+function postForm(action, fields){
+  const f=document.createElement("form"); f.method="POST"; f.action=action; f.target="sendTarget"; f.className="hidden";
+  Object.keys(fields).forEach(k=>{ const i=document.createElement(fields[k].length>200?"textarea":"input"); i.name=k; i.value=fields[k]; f.appendChild(i); });
+  document.body.appendChild(f); f.submit(); setTimeout(()=>f.remove(),3000);
+}
 
-  document.querySelectorAll(".presetBtn").forEach(btn => {
-    btn.addEventListener("click", () => addTimer(DEFAULT_DURATION_MS, btn.dataset.preset || "Timer"));
-  });
-  $("startFreeBtn").addEventListener("click", () => addTimer(DEFAULT_DURATION_MS, ""));
-  $("clearExpBtn").addEventListener("click", clearExpired);
-  $("submitSupplierBtn").addEventListener("click", submitSupplierIssue);
-  $("refreshCBtn").addEventListener("click", (e)=>{ e.stopPropagation(); loadCateringMini(); });
-  $("clockToggle").addEventListener("click", toggleClock);
-  $("fsBtn").addEventListener("click", toggleFullscreen);
-  $("wakeBtn").addEventListener("click", toggleWakeLock);
-  $("locSelect").addEventListener("change", (e)=> setLoc(e.target.value));
+/* ===== SOUND, VIBRATION, WAKE LOCK ===== */
+let audioCtx=null, wakeLock=null, wantAwake=true;
+function enableAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch{}
+  renderPills();
+}
+const soundOn = () => !!audioCtx && audioCtx.state==="running";
+function beep(strong){
+  try{ navigator.vibrate && navigator.vibrate(strong?[300,120,300,120,300]:[180,80,180]); }catch{}
+  if(!soundOn()) return;
+  const notes = strong ? [1047,1318,1568,1318,1047,1318,1568] : [1047,1318,1568];
+  let t=audioCtx.currentTime;
+  notes.forEach(f=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type="square"; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.19); t+=0.22; });
+}
+async function requestWake(){
+  if(!("wakeLock" in navigator)||!wantAwake||wakeLock) return renderPills();
+  try{ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.onrelease=()=>{ wakeLock=null; renderPills(); }; }catch{}
+  renderPills();
+}
+function renderPills(){
+  const sp=$("soundPill"); sp.classList.toggle("hidden", soundOn());
+  const ap=$("awakePill");
+  if(!("wakeLock" in navigator)){ ap.classList.add("hidden"); return; }
+  ap.textContent = wakeLock ? "Screen stays on" : "Keep screen on";
+  ap.classList.toggle("on", !!wakeLock); ap.classList.toggle("warn", !wakeLock);
+}
 
-  $("timerList").addEventListener("click", (e)=>{
-    const btn = e.target.closest("[data-stop-id]");
-    if (!btn) return;
-    stopTimer(btn.getAttribute("data-stop-id"));
-  });
-  $("miniTimerRow").addEventListener("click", (e)=>{
-    if (!e.target.closest("[data-open-timers]")) return;
-    openPanel("timers");
-  });
-  $("cMiniList").addEventListener("click", (e)=>{
-    const row = e.target.closest("[data-catering-index]");
-    if (!row) return;
-    openCateringModal(Number(row.getAttribute("data-catering-index")));
-  });
-  $("closeCModalBtn").addEventListener("click", closeCateringModal);
-  $("cModalBack").addEventListener("click", (e)=>{ if (e.target === $("cModalBack")) closeCateringModal(); });
-  document.addEventListener("keydown", (e)=>{ if (e.key === "Escape") closeCateringModal(); });
-
-  document.addEventListener("visibilitychange", async ()=>{
-    if (document.visibilityState === "visible" && wakeLock === null){
-      if ($("wakeBtn").classList.contains("on") && "wakeLock" in navigator){
-        try{
-          wakeLock = await navigator.wakeLock.request("screen");
-          wakeLock.onrelease = ()=>{ wakeLock = null; $("wakeBtn").classList.remove("on"); };
-        }catch(_){}
-      }
+/* ===== TIMERS ===== */
+const loadTimers = () => { const o=parse(store.get(TIMER_KEY)); return o&&Array.isArray(o.timers)?o.timers:[]; };
+const saveTimers = t => store.set(TIMER_KEY, JSON.stringify({timers:t}));
+const loadFired = () => parse(store.get(TIMER_ALARM_KEY)) || {};
+const saveFired = f => store.set(TIMER_ALARM_KEY, JSON.stringify(f));
+function tState(t){ const l=(t.expiresAt||0)-now(); return l<=0?"exp":l<=WARN15?"alarm":l<=WARN30?"warn":"ok"; }
+const tRank = {exp:0,alarm:1,warn:2,ok:3};
+function sortedTimers(){ return loadTimers().sort((a,b)=>tRank[tState(a)]-tRank[tState(b)] || a.expiresAt-b.expiresAt); }
+function addTimer(preset){
+  enableAudio();
+  const note=$("tNote").value.trim();
+  const name = preset ? (note ? preset+" – "+note : preset) : (note || "Free timer");
+  const id=Math.random().toString(16).slice(2)+"_"+now().toString(16);
+  const ts=loadTimers(); ts.push({id,name,startedAt:now(),durationMs:DURATION,expiresAt:now()+DURATION}); saveTimers(ts);
+  const f=loadFired(); f[id]={warn30:false,warn15:false}; saveFired(f);
+  $("tNote").value=""; renderTimers();
+}
+function removeTimer(id){
+  saveTimers(loadTimers().filter(t=>t.id!==id));
+  const f=loadFired(); delete f[id]; saveFired(f);
+  if(alarmFor===id) hideAlarm();
+  renderTimers();
+}
+function renderTimers(){
+  const cut=now()-AUTO_REMOVE; let ts=loadTimers();
+  const kept=ts.filter(t=>(t.expiresAt||0)>cut); if(kept.length!==ts.length) saveTimers(kept);
+  ts=sortedTimers();
+  const active=ts.filter(t=>tState(t)!=="exp").length, exp=ts.length-active;
+  $("tSub").textContent = active+" active"+(exp?" · "+exp+" expired":"");
+  $("tGrid").innerHTML = ts.length ? ts.map(t=>{
+    const st=tState(t), left=t.expiresAt-now(), pct=Math.max(0,Math.min(100,left/(t.durationMs||DURATION)*100));
+    return '<div class="tile '+st+'"><div class="tName">'+esc(t.name)+'</div>'+
+      '<div class="tTime">'+(st==="exp"?"EXPIRED":fmtLeft(left))+'</div>'+
+      '<div class="tMeta">'+(st==="exp"?"Throw out – ended "+hhmm(t.expiresAt):"Out "+hhmm(t.startedAt)+" · throw out "+hhmm(t.expiresAt))+'</div>'+
+      '<div class="bar"><i style="width:'+(st==="exp"?100:pct)+'%"></i></div>'+
+      '<button class="tBtn" data-a="tDone" data-v="'+esc(t.id)+'">'+(st==="exp"?"Thrown out":"Done / stop")+'</button></div>';
+  }).join("") : '<div class="empty">No food out of the fridge. Tap a product above to start a 3-hour timer.</div>';
+  $("vTimers").innerHTML = ts.slice(0,4).map(t=>{ const st=tState(t);
+    return '<div class="vChip '+st+'" data-a="closeViewer">'+esc(t.name.split(" – ")[0])+' '+(st==="exp"?"EXPIRED":fmtLeft(t.expiresAt-now()).replace(/:\d\d$/,""))+'</div>'; }).join("");
+}
+let alarmFor=null, alarmExp=false;
+function showAlarm(t,text,isExp){ if(alarmFor && alarmExp && !isExp && $("alarmBar").classList.contains("on")) return; alarmExp=!!isExp; alarmFor=t.id; $("alarmTxt").textContent=text; $("alarmBar").classList.add("on"); }
+function hideAlarm(){ alarmFor=null; alarmExp=false; $("alarmBar").classList.remove("on"); }
+function checkAlarms(){
+  const ts=loadTimers(), f=loadFired(); let ch=false;
+  ts.forEach(t=>{
+    const l=t.expiresAt-now(); if(!f[t.id]){ f[t.id]={warn30:false,warn15:false}; ch=true; }
+    const s=f[t.id];
+    if(l>WARN15 && l<=WARN30 && !s.warn30){ s.warn30=true; ch=true; beep(false); showAlarm(t,t.name+": 30 min left"); }
+    if(l>0 && l<=WARN15 && !s.warn15){ s.warn15=true; ch=true; beep(false); showAlarm(t,t.name+": 15 min left"); }
+    if(l<=0 && (!s.expAt || now()-s.expAt>=REPEAT_MS) && now()-t.expiresAt < AUTO_REMOVE){
+      s.expAt=now(); ch=true; beep(true); showAlarm(t,t.name+": 3 hours – throw it out",true);
     }
   });
+  Object.keys(f).forEach(id=>{ if(!ts.some(t=>t.id===id)){ delete f[id]; ch=true; } });
+  if(ch) saveFired(f);
+}
 
-  /* ===== INIT ===== */
-  (function init(){
-    getLoc();            // persists ?loc= if present in the URL
-    syncLocPicker();     // auto-selects it (or the saved location) in the dropdown
-    initTodayCard();
-    initWasteCard();
-    updateClockUI();
-    updateClock();
-    renderTimers();
-    renderMiniTimers();
-    checkTimerAlarms();
-    loadCateringMini();
-    loadSupplierIssues();
-    setInterval(updateClock, 1000);
-    setInterval(()=>{ renderTimers(); renderMiniTimers(); checkTimerAlarms(); }, 1000);
-    setInterval(loadCateringMini, 60000);
-    setInterval(loadSupplierIssues, 60000);
-  })();
- </script>
+/* ===== CLEANING ===== */
+let cSec = null, cSecAuto = true;
+const cDay = () => DAYS[new Date().getDay()];
+const cWeek = () => isoWeekKey(new Date());
+const kProg = () => CK+"_progress_"+cleanLoc()+"_"+cWeek()+"_"+cDay()[0];
+const kDone = () => CK+"_done_"+cleanLoc()+"_"+cWeek()+"_"+cDay()[0];
+const kWho  = () => CK+"_doneby_"+cleanLoc()+"_"+cWeek()+"_"+cDay()[0];
+function cList(){ return LISTS[LOCATION_TO_LIST[cleanLoc()]||"list1"]; }
+function cSections(){
+  const L=cList(), d=cDay()[0];
+  return SECS.map(([k,label,p])=>({k,label,tasks:(k==="weekly"?(L.weekly[d]||[]):(L[k]||[])).map((text,i)=>({id:p+(i+1),text}))}));
+}
+const nowSec = () => { const h=new Date().getHours(); return h<11?"morning":h<17?"everyday":"everynight"; };
+const progress = () => parse(store.get(kProg())) || {};
+function renderCleaning(){
+  const loc=cleanLoc();
+  if(!loc){ $("cList").innerHTML='<div class="empty">Select the location first.</div>'; $("segs").innerHTML=""; $("cFoot").classList.add("hidden"); $("cSub").textContent="—"; return; }
+  const secs=cSections(), p=progress(), meta=parse(store.get(kDone()));
+  if(cSecAuto || !cSec) cSec=nowSec();
+  const all=secs.flatMap(s=>s.tasks), done=all.filter(t=>p[t.id]).length;
+  $("cSub").textContent = cDay()[1]+" · "+done+"/"+all.length;
+  $("segs").innerHTML = secs.map(s=>{
+    const d=s.tasks.filter(t=>p[t.id]).length, full=s.tasks.length>0&&d===s.tasks.length;
+    return '<button class="seg'+(cSec===s.k?' on':'')+(full?' done':'')+'" data-a="seg" data-v="'+s.k+'"><b>'+s.label+(s.k===nowSec()?' <span class="now">NOW</span>':'')+'</b><span>'+(s.tasks.length?(full?"Done":d+"/"+s.tasks.length):"—")+'</span></button>';
+  }).join("");
+  $("cFoot").classList.toggle("hidden", !!meta);
+  if(meta){
+    $("cList").innerHTML='<div class="doneBox">All cleaning done for '+esc(cDay()[1])+'.<br>'+esc(meta.doneBy||"")+' · '+esc(meta.doneAt||"")+'</div>';
+    return;
+  }
+  const sec=secs.find(s=>s.k===cSec);
+  $("cList").innerHTML = sec.tasks.length ? sec.tasks.map(t=>
+    '<div class="task'+(p[t.id]?' on':'')+'" data-a="cTask" data-v="'+t.id+'"><div class="cb">'+(p[t.id]?"✓":"")+'</div><div class="tx">'+esc(t.text)+'</div></div>').join("")
+    : '<div class="empty">No '+sec.label.toLowerCase()+' tasks today.</div>';
+  $("cProgTxt").textContent = done+"/"+all.length+" today";
+  $("cBar").style.width = (all.length?Math.round(done/all.length*100):0)+"%";
+  const miss=all.length-done; $("cSendBtn").textContent = miss ? "Send missing ("+miss+")" : "Mark day complete";
+  if(document.activeElement!==$("cWho")) $("cWho").value = store.get(kWho()) || store.get(WHO_KEY) || "";
+}
+function toggleTask(id){
+  const p=progress(); p[id]=!p[id]; store.set(kProg(),JSON.stringify(p));
+  const all=cSections().flatMap(s=>s.tasks);
+  if(all.length && all.every(t=>p[t.id])){
+    const who=$("cWho").value.trim();
+    if(who){ store.set(kWho(),who); store.set(kDone(),JSON.stringify({doneAt:new Date().toLocaleString("da-DK"),doneBy:who})); }
+    else { renderCleaning(); $("cWho").focus(); toast("Write your name to complete the day."); return; }
+  }
+  const sec=cSections().find(s=>s.k===cSec);
+  if(sec && sec.tasks.length && sec.tasks.every(t=>p[t.id])){ const nx=cSections().find(s=>s.tasks.some(t=>!p[t.id])); if(nx){ cSec=nx.k; cSecAuto=false; } }
+  renderCleaning();
+}
+function sendCleaning(){
+  const who=$("cWho").value.trim(), loc=cleanLoc();
+  if(!who){ $("cWho").focus(); return toast("Write your name first."); }
+  store.set(kWho(),who); store.set(WHO_KEY,who);
+  const p=progress(), all=cSections().flatMap(s=>s.tasks), miss=all.filter(t=>!p[t.id]);
+  if(!miss.length){ store.set(kDone(),JSON.stringify({doneAt:new Date().toLocaleString("da-DK"),doneBy:who})); renderCleaning(); return; }
+  const lines=["Kitchen cleaning – MISSING","","Location: "+loc,"Week: "+cWeek(),"Day: "+cDay()[1],"Date: "+isoToday(),"Time: "+new Date().toLocaleString("da-DK"),"Performed by: "+who,"Sent from: kitchen board","","Missing ("+miss.length+"):"];
+  miss.forEach(t=>lines.push("— "+t.id+": "+t.text));
+  postForm(CLEAN_MAIL,{_captcha:"false",_template:"box",_subject:"Kitchen cleaning – "+loc+" – "+cWeek()+" – "+cDay()[1]+" – Missing: "+miss.length,Report:lines.join("\n")});
+  toast("Missing list sent ("+miss.length+").", true);
+}
+
+/* ===== CATERING ===== */
+let catEvents=[];
+function locMatch(a,b){ const n=s=>String(s||"").toLowerCase().replace(/café/g,"cafe").replace(/kaiser/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim(); const x=n(a),y=n(b); return !!x&&!!y&&(x===y||x.includes(y)||y.includes(x)); }
+function useOrders(orders){
+  const loc=getLoc(), today=isoToday(), t0=new Date(); t0.setHours(0,0,0,0);
+  catEvents=(orders||[]).filter(o=>locMatch(o.location,loc)).map(o=>{
+    const date=String(o.deliveryDate||"").trim(), time=/^\d{2}:\d{2}$/.test(o.deliveryTime||"")?o.deliveryTime:"12:00";
+    const [y,m,d]=date.split("-").map(Number), [hh,mm]=time.split(":").map(Number);
+    return {name:o.customerName||"Catering",date,time,guests:o.guests||"",note:o.note||"",ts:new Date(y,m-1,d,hh,mm).getTime(),today:date===today};
+  }).filter(e=>isFinite(e.ts)&&e.ts>=t0.getTime()).sort((a,b)=>a.ts-b.ts).slice(0,8);
+  const n=catEvents.filter(e=>e.today).length, p=$("catPill");
+  p.classList.toggle("hidden",!catEvents.length);
+  p.className="pill"+(n?" warn":"")+(catEvents.length?"":" hidden");
+  p.innerHTML = n ? 'Catering today <span class="n">'+n+'</span>' : "Catering: "+catEvents.length+" upcoming";
+}
+async function loadCatering(){
+  if(!getLoc()) return;
+  try{ const d=await jsonp(SCRIPT_URL,{action:"getOrders"}); if(!d||!d.ok||!Array.isArray(d.orders)) throw 0; useOrders(d.orders); store.set(CACHE_C_KEY,JSON.stringify({ts:now(),data:{orders:d.orders}})); }
+  catch{ const c=parse(store.get(CACHE_C_KEY)); if(c&&c.data&&Array.isArray(c.data.orders)) useOrders(c.data.orders); }
+}
+function cateringModal(){
+  modal('<div class="mHead"><div class="mTitle">Catering</div><button class="btn ghost" data-a="close">Close</button></div><div class="mBody">'+
+    (catEvents.length?catEvents.map(e=>'<div class="row'+(e.today?' today':'')+'"><div style="flex:1"><b>'+esc(e.name)+'</b><br><span>'+(e.today?"Today":e.date.split("-").reverse().join("/"))+' · '+esc(e.time)+(e.guests?' · '+esc(e.guests)+' guests':'')+'</span>'+(e.note?'<br><span>'+esc(e.note)+'</span>':'')+'</div></div>').join(""):'<div class="empty">No catering today or upcoming.</div>')+'</div>');
+}
+
+/* ===== SUPPLIER ISSUE (inline) ===== */
+const SUP_TYPES=["Missing item","Wrong item","Poor quality","Damaged item","Wrong quantity","Late delivery","Other"];
+function supplierModal(){
+  modal('<div class="mHead"><div class="mTitle">Supplier issue</div><button class="btn ghost" data-a="close">Close</button></div><div class="mBody">'+
+    '<div class="lbl">Supplier</div><input class="input" id="sSup" placeholder="e.g. BC, Hørkram">'+
+    '<div class="lbl">Product</div><input class="input" id="sProd" placeholder="Product / item">'+
+    '<div class="lbl">Problem</div><div class="chips" id="sType">'+SUP_TYPES.map(t=>'<button class="chip" data-a="chip" data-v="'+t+'">'+t+'</button>').join("")+'</div>'+
+    '<div class="lbl">Quantity affected (optional)</div><input class="input" id="sQty">'+
+    '<div class="lbl">Short description (optional)</div><input class="input" id="sDesc">'+
+    '<div style="margin-top:1rem"><button class="btn big" data-a="supSend">Report issue</button></div><div id="sMsg"></div></div>');
+}
+function supplierSend(){
+  const sup=$("sSup").value.trim(), prod=$("sProd").value.trim(), typ=(document.querySelector("#sType .chip.on")||{}).dataset;
+  const m=$("sMsg");
+  if(!getLoc()){ m.className="msg bad"; m.textContent="Select location first."; return; }
+  if(!sup||!prod||!typ){ m.className="msg bad"; m.textContent="Fill supplier, product and problem."; return; }
+  postForm(SCRIPT_URL,{action:"addSupplierIssue",date:isoToday(),location:"Café Kaiser "+getLoc(),supplierName:sup,productName:prod,issueType:typ.v,quantityAffected:$("sQty").value.trim(),description:$("sDesc").value.trim()});
+  closeModal(); toast("Supplier issue reported.", true);
+}
+
+/* ===== MODALS, VIEWER, TOAST ===== */
+function modal(html){ $("mod").innerHTML=html; $("ov").classList.add("on"); }
+function closeModal(){ $("ov").classList.remove("on"); $("mod").innerHTML=""; }
+let toastT;
+function toast(text, ok){
+  let el=$("toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.className="alarmBar"; document.body.appendChild(el); }
+  el.style.background = ok ? "var(--green)" : "var(--ink)";
+  el.innerHTML="<b>"+esc(text)+"</b>"; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),3200);
+}
+function openModule(url,title){
+  closeModal();
+  const loc=getLoc(), sep=url.includes("?")?"&":"?";
+  $("vTitle").textContent=title;
+  $("vFrame").src = url + (url.startsWith("http") ? "" : sep+"loc="+encodeURIComponent(loc)+"&v="+now());
+  $("viewer").classList.add("on"); renderTimers();
+}
+function closeViewer(){ $("viewer").classList.remove("on"); $("vFrame").src="about:blank"; renderCleaning(); }
+const opt=(cls,a,u,t,title,sub)=>'<button class="opt '+cls+'" data-a="'+a+'"'+(u?' data-u="'+u+'" data-t="'+esc(t)+'"':'')+'><b>'+title+'</b><span>'+sub+'</span></button>';
+function reportsModal(){
+  modal('<div class="mHead"><div class="mTitle">Report</div><button class="btn ghost" data-a="close">Close</button></div><div class="mBody"><div class="opts">'+
+    opt("","open","./kitchen-shift-report.html","Kitchen report","Kitchen report","Daily report and shift handover")+
+    opt("","supplier","","","Supplier issue","Missing, wrong or poor delivery")+
+    opt("rasmus","open","./faults-issues.html","Broken – goes to Rasmus","Something is broken","Machine, light, water, cooling, door. Goes to Rasmus")+
+    opt("stefan","open","./idehub.html","IT, hub & ideas – goes to Stefan","IT, hub & ideas","Tablet, app, printer, Wi-Fi or an idea. Goes to Stefan")+
+    '</div></div>');
+}
+function moreModal(){
+  const helsingor = locMatch(getLoc(),"Helsingør");
+  modal('<div class="mHead"><div class="mTitle">More</div><button class="btn ghost" data-a="close">Close</button></div><div class="mBody"><div class="opts">'+
+    opt("","open","./emergency-card.html","Emergency","Emergency · 112","Who to call and what to do")+
+    opt("","open","./christmas-menu.html","Christmas menu","Christmas menu","Plating guide for every dish")+
+    opt("","open","./cal.html","Takeaway calculator","Takeaway calculator","Size takeaway orders")+
+    opt("","open","./today.html","Today","Today","Today’s overview")+
+    (helsingor?opt("","open","./waste-collection.html","Waste collection · Helsingør","Waste collection","Helsingør pickup days"):"")+
+    opt("","open","./cleaning-kitchen.html","Cleaning – full list","Cleaning – other days","Full list with all weekdays")+
+    '</div></div>');
+}
+function locModal(forced){
+  const cur=getLoc();
+  modal('<div class="mHead"><div class="mTitle">Which kitchen is this?</div>'+(forced?'':'<button class="btn ghost" data-a="close">Cancel</button>')+'</div><div class="mBody"><div class="opts">'+
+    LOCS.map(l=>'<button class="opt'+(l===cur?' sel':'')+'" data-a="pickLoc" data-v="'+esc(l)+'"><b>'+esc(l)+'</b></button>').join("")+'</div></div>');
+}
+
+/* ===== CLOCK & LOOP ===== */
+function tick(){
+  const d=new Date();
+  $("clock").textContent=pad(d.getHours())+":"+pad(d.getMinutes());
+  $("clockD").textContent=d.toLocaleDateString(LOCALE,{weekday:"short",day:"numeric",month:"short"});
+  renderTimers(); checkAlarms(); renderPills();
+}
+let lastSec=nowSec(), lastDay=isoToday();
+function slowTick(){
+  if(isoToday()!==lastDay){ lastDay=isoToday(); cSecAuto=true; renderCleaning(); }
+  if(nowSec()!==lastSec){ lastSec=nowSec(); cSecAuto=true; renderCleaning(); }
+}
+
+/* ===== EVENTS ===== */
+const H = {
+  sound:()=>{ enableAudio(); beep(false); },
+  awake:()=>{ wantAwake=true; requestWake(); },
+  loc:()=>locModal(false),
+  pickLoc:t=>{ store.set(LOC_KEY,t.dataset.v); closeModal(); $("locPill").textContent=t.dataset.v; cSecAuto=true; renderCleaning(); loadCatering(); },
+  catering:cateringModal, reports:reportsModal, more:moreModal, supplier:supplierModal, supSend:supplierSend,
+  close:closeModal, open:t=>openModule(t.dataset.u,t.dataset.t), closeViewer,
+  preset:t=>addTimer(t.dataset.v), free:()=>addTimer(""),
+  tDone:t=>removeTimer(t.dataset.v),
+  alarmOk:()=>{ hideAlarm(); },
+  seg:t=>{ cSec=t.dataset.v; cSecAuto=false; renderCleaning(); },
+  cTask:t=>toggleTask(t.dataset.v), cSend:sendCleaning,
+  chip:t=>{ t.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); t.classList.add("on"); }
+};
+document.addEventListener("click",e=>{ enableAudio(); if(!wakeLock) requestWake(); const t=e.target.closest("[data-a]"); if(t&&H[t.dataset.a]) H[t.dataset.a](t); });
+document.addEventListener("touchstart",()=>enableAudio(),{passive:true});
+$("ov").addEventListener("click",e=>{ if(e.target===$("ov") && getLoc()) closeModal(); });
+$("cWho").addEventListener("input",e=>{ store.set(kWho(),e.target.value.trim()); store.set(WHO_KEY,e.target.value.trim()); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ requestWake(); renderCleaning(); tick(); } });
+window.addEventListener("storage",e=>{ if(e.key===TIMER_KEY) renderTimers(); if(e.key&&e.key.indexOf(CK)===0) renderCleaning(); });
+window.addEventListener("message",e=>{ if(e.origin===location.origin && e.data && e.data.kaiserOpen && /^\.\/[\w-]+\.html$/.test(e.data.kaiserOpen)) openModule(e.data.kaiserOpen, e.data.title||"Module"); });
+
+/* ===== INIT ===== */
+$("presets").innerHTML = PRESETS.map(p=>'<button class="preset" data-a="preset" data-v="'+esc(p)+'">'+esc(p)+'</button>').join("")+'<button class="preset free" data-a="free">+ Other</button>';
+const loc0=getLoc(); $("locPill").textContent = loc0 || "Select location";
+tick(); renderCleaning(); loadCatering(); requestWake();
+setInterval(tick,1000); setInterval(slowTick,30000); setInterval(loadCatering,5*60000);
+setInterval(()=>{ const d=new Date(); if(d.getHours()===4&&d.getMinutes()===0&&!$("viewer").classList.contains("on")) location.reload(); },60000);
+if(!loc0) locModal(true);
+})();
+</script>
 </body>
 </html>
