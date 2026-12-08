@@ -684,12 +684,25 @@
       return dateToIsoLocal(dt);
     }
 
+    /* ISO-ugenummer (uge 1 = ugen med årets første torsdag) */
+    function isoWeekNumber(dateIso){
+      const dt = isoToDateLocal(dateIso);
+      const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+      const dow = t.getUTCDay() || 7;
+      t.setUTCDate(t.getUTCDate() + 4 - dow);
+      const yStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+      return Math.ceil((((t - yStart) / 86400000) + 1) / 7);
+    }
+
     function isDueOn(rule, dateIso){
       if (!rule || rule.kind === "daily") return true;
 
       if (rule.kind === "weekly") {
         const d = isoDow(dateIso);
-        return (rule.days || []).includes(d);
+        if (!(rule.days || []).includes(d)) return false;
+        if (rule.weeks === "odd")  return isoWeekNumber(dateIso) % 2 === 1;
+        if (rule.weeks === "even") return isoWeekNumber(dateIso) % 2 === 0;
+        return true;
       }
 
       if (rule.kind === "interval") {
@@ -717,7 +730,7 @@
       if (!rule || rule.kind === "daily") return dateIso;
 
       if (rule.kind === "weekly") {
-        for (let i=0;i<7;i++){
+        for (let i=0;i<15;i++){
           const cand = addDaysIso(dateIso, -i);
           if (isDueOn(rule, cand)) return cand;
         }
@@ -1817,6 +1830,7 @@ addClean(L_WAV, "Bar", "weekly", "Rengør blender (aften, når man lukker baren)
 addClean(L_WAV, "Service/Gulv", "weekly", "Rengør skraldespanden (aften, når man lukker baren)", { kind:"weekly", days:[D.mon] });
 // TIRSDAG
 addClean(L_WAV, "Bar", "weekly", "Rengør alle sorte hylder i baren", { kind:"weekly", days:[D.tue] });
+addClean(L_WAV, "Lager/Udendørs", "weekly", "Vask gulvet i gangen ved kølebokse", { kind:"weekly", days:[D.tue], weeks:"odd" }, "Tirsdag i ulige uger");
 addClean(L_WAV, "Bar", "weekly", "Rengør øl stativ (alle ølglas skal ud og der skal tørres grundigt af)", { kind:"weekly", days:[D.tue] });
 addClean(L_WAV, "Service/Gulv", "weekly", "Rengør alle lys og blomstervaser på bordene", { kind:"weekly", days:[D.tue] });
 addClean(L_WAV, "Service/Gulv", "weekly", "Tør alle bordben og stoleben i Front og Børneområde", { kind:"weekly", days:[D.tue] });
