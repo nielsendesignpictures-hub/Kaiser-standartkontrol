@@ -189,6 +189,10 @@
   .wish{border:1px dashed var(--gold);border-radius:var(--radius);padding:16px 16px 0;margin-bottom:18px;animation:wishglow 2.4s ease-in-out infinite;}
   @keyframes wishglow{0%,100%{box-shadow:0 0 0 0 rgba(215,182,84,0)}50%{box-shadow:0 0 18px 2px rgba(215,182,84,.22)}}
   .how{font-family:var(--font-display);text-transform:uppercase;font-size:17px;color:var(--gold);margin:26px 0 12px;}
+  .apply-closed{background:var(--charcoal);border:1px solid var(--line);border-radius:var(--radius);padding:44px 28px;text-align:center;}
+  .apply-closed .closed-icon{font-size:34px;color:var(--gold);margin-bottom:14px;}
+  .apply-closed h3{font-family:var(--font-display);text-transform:uppercase;font-size:22px;margin-bottom:14px;}
+  .apply-closed p{font-size:15px;line-height:1.65;color:rgba(246,243,236,.8);margin-bottom:12px;}
   .criteria{margin:0 0 18px 0;padding:0;list-style:none;counter-reset:c;}
   .criteria li{counter-increment:c;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5;margin-bottom:10px;color:rgba(246,243,236,.9);}
   .criteria li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--black);font-family:var(--font-display);font-size:13px;display:flex;align-items:center;justify-content:center;}
@@ -229,7 +233,7 @@
     <span class="nav-badge"><img src="images/logo.png" alt="Café Kaiser" onerror="this.parentElement.textContent='CK';"></span>
     <span class="nav-word">Café Kaiser <em>x</em> CoolUnite</span>
   </a>
-  <a href="#ansog" class="nav-link">Søg julehjælp</a>
+  <a href="#ansog" class="nav-link">Om ansøgningen</a>
 </nav>
 
 <header class="hero" id="top">
@@ -246,7 +250,7 @@
       <p id="heroText"></p>
       <div class="hero-actions">
         <a href="#om" class="btn btn-gold">Læs mere</a>
-        <a href="#ansog" class="btn btn-outline">Søg julehjælp</a>
+        <a href="#ansog" class="btn btn-outline">Om ansøgningen</a>
       </div>
     </div>
     <div class="hero-tree" id="traeet">
@@ -302,7 +306,7 @@
       <h2>Hvem er Kaisers Julehjælp til?</h2>
     </div>
     <div class="prose">
-      <p>Kaisers Julehjælp er målrettet familier, hvor økonomien er stram, og hvor en julegave til barnet/børnene vil gøre en mærkbar forskel i familiens økonomi og mulighed for at skabe en god jul.</p>
+      <p>Kaisers Julehjælp er målrettet familier, hvor økonomien er presset, og hvor en julegave til barnet vil gøre en mærkbar forskel i familiens økonomi og mulighed for at skabe en god jul.</p>
       <p>Vi ved, at det kan være svært at række ud og bede om hjælp. Det kræver mod at fortælle om en situation, man måske helst ville være foruden. Derfor møder vi alle ansøgninger med respekt, omsorg og forståelse.</p>
       <p>Hvis du og din familie står i en situation, hvor en hjælpende hånd vil gøre en forskel, er du meget velkommen til at ansøge. Det er netop derfor, Kaisers Julehjælp findes ❤️</p>
     </div>
@@ -329,39 +333,12 @@
         </div>
         <div class="prose" id="applyText"></div>
       </div>
-      <form class="apply-form" id="applyForm" novalidate>
-        <div class="fgroup">1 · Kontaktperson (forælder)</div>
-        <div class="field-row two">
-          <div class="field"><label for="fKontakt">Dit navn</label><input id="fKontakt" required autocomplete="name"></div>
-          <div class="field"><label for="fTlf">Telefon</label><input id="fTlf" type="tel" inputmode="tel" required autocomplete="tel"></div>
-        </div>
-        <div class="fgroup">2 · Adresse</div>
-        <div class="field"><label for="fVej">Vejnavn og nr.</label><input id="fVej" required autocomplete="street-address"></div>
-        <div class="field-row zip">
-          <div class="field"><label for="fPost">Postnummer</label><input id="fPost" inputmode="numeric" maxlength="4" required autocomplete="postal-code"></div>
-          <div class="field"><label for="fBy">By</label><input id="fBy" required autocomplete="address-level2"></div>
-        </div>
-        <div class="fgroup">3 · Barnet</div>
-        <div class="field-row two">
-          <div class="field"><label for="fNavn">Barnets navn</label><input id="fNavn" required autocomplete="off"></div>
-          <div class="field"><label for="fAlder">Alder</label>
-            <select id="fAlder" required><option value="">Vælg alder</option><option>0 år</option><option>1 år</option><option>2 år</option><option>3 år</option><option>4 år</option><option>5 år</option><option>6 år</option><option>7 år</option><option>8 år</option><option>9 år</option><option>10 år</option><option>11 år</option><option>12 år</option></select></div>
-        </div>
-        <div class="fgroup">4 · Din ansøgning</div>
-        <div class="field"><label for="fBesked">Hvorfor søger du/I Kaisers julehjælp?</label><textarea id="fBesked" class="big" required placeholder="Fortæl os om jeres situation og hvorfor I har brug for ekstra støtte i julen. Jo mere vi ved, jo bedre kan vi hjælpe."></textarea></div>
-        <div class="fgroup">5 · Ønskeliste</div>
-        <p class="wish-intro">For at vi har størst chance for at give dit barn den rigtige gave, skal du sætte <strong>3 ønsker til maks. 250 kr.</strong> på din ønskeliste.</p>
-        <p class="wish-intro">Indsæt et link til produktet direkte fra <a href="https://www.coolshop.dk" target="_blank" rel="noopener">www.coolshop.dk</a> i felterne herunder.</p>
-        <div class="arrows" aria-hidden="true"><span>&#8595;</span><span>&#8595;</span><span>&#8595;</span></div>
-        <div class="wish">
-          <div class="field"><label for="fLink1">Gave 1</label><input id="fLink1" type="url" inputmode="url" placeholder="https://www.coolshop.dk/..." required autocomplete="off"></div>
-          <div class="field"><label for="fLink2">Gave 2</label><input id="fLink2" type="url" inputmode="url" placeholder="https://www.coolshop.dk/..." required autocomplete="off"></div>
-          <div class="field"><label for="fLink3">Gave 3</label><input id="fLink3" type="url" inputmode="url" placeholder="https://www.coolshop.dk/..." required autocomplete="off"></div>
-        </div>
-        <button type="submit" class="btn btn-gold">Send ansøgning</button>
-        <div class="apply-err" id="applyErr">Udfyld venligst alle felter.</div>
-        <p class="apply-note">Når du trykker send, åbner din mail med ansøgningen udfyldt til <a id="applyMail"></a>. Du skal blot trykke send i din mail.</p>
-      </form>
+      <div class="apply-closed">
+        <div class="closed-icon">&#10052;</div>
+        <h3>Ansøgningen er lukket</h3>
+        <p>Vi har modtaget de ansøgninger, vi kan hjælpe i år. Tusind tak til alle, der har søgt.</p>
+        <p>Alle familier, der har ansøgt, får besked fra os, når vi har udvalgt de familier, der modtager Kaisers Julehjælp.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -376,7 +353,7 @@
           <h2 id="partnerTitle"></h2>
         </div>
         <div class="prose" id="partnerText"></div>
-        <a class="partner-link" id="partnerUrl" target="_blank" rel="noopener">Læs mere CoolUnite arbejde&rarr;</a>
+        <a class="partner-link" id="partnerUrl" target="_blank" rel="noopener">Besøg CoolUnite &rarr;</a>
       </div>
     </div>
   </div>
@@ -396,7 +373,7 @@ const CONFIG = {
   heroImage: "images/jul-hero.jpg",
 
   // CoolUnites logo (lægges i assets/)
-  partnerLogo: "images/coolunite-logo.png",
+  partnerLogo: "images/cool.png",
   partnerUrl:  "https://www.coolunite.com/",
 
   hero: {
@@ -416,7 +393,7 @@ const CONFIG = {
   },
 
   info: {
-    image: "images/jul.jpg",
+    image: "images/jul.png",
     tag: "Café Kaiser x CoolUnite",
     eyebrow: "Julen handler om fællesskab",
     title: "Fordi alle børn skal have en gave under træet",
@@ -443,17 +420,17 @@ const CONFIG = {
     intro: "Kaisers Julehjælp er målrettet familier, hvor økonomien er presset, og hvor en hjælpende hånd kan gøre en forskel i julen.",
     criteriaLead: "For at komme i betragtning til Kaisers Julehjælp skal:",
     criteria: [
-      "Dit Barn være hjemmeboende og mellem 0 og 12 år.",
-      "Din familie bo i nærheden af en vores cafer.",
-      "Din familie have behov for økonomisk støtte i julen."
+      "Barnet være hjemmeboende og mellem 0 og 12 år.",
+      "Familien bo i nærheden af en af Café Kaisers caféer.",
+      "Familien have behov for ekstra økonomisk støtte i julen."
     ],
     howTitle: "Sådan søger du",
     how: [
-      "For at ansøge skal du udfylde formularen. Ønsker du at søge julehjælp til flere børn, skal du én ansøgning pr barn",
+      "For at ansøge skal du udfylde formularen ved siden af. Her beder vi dig om at oplyse kontaktinformationer, barnets navn og alder samt fortælle lidt om, hvorfor du søger Kaisers Julehjælp.",
       "Du skal også angive tre gaveønsker til dit barn. Hvis din familie bliver udvalgt, vil barnet modtage én af de tre ønskede gaver.",
-      "Vi ved, at det kan være svært at række ud og bede om hjælp. Du behøver ikke at formulere dig på en bestemt måde – fortæl blot, hvad du har lyst til at dele med os."
+      "Vi ved, at det kan være svært at række ud og bede om hjælp. Derfor møder vi alle ansøgninger med respekt, omsorg og forståelse. Du behøver ikke at formulere dig på en bestemt måde – fortæl blot, hvad du har lyst til at dele med os."
     ],
-    outro: "<strong>Ansøgningsfrist: 8. December</strong><br>Alle, der ansøger, får besked fra os, når vi har udvalgt de familier, der modtager Kaisers Julehjælp."
+    outro: "<strong>Ansøgningsfrist: 8. november</strong><br>Alle familier, der ansøger, får besked fra os, når vi har udvalgt de familier, der modtager Kaisers Julehjælp."
   },
 
   partner: {
@@ -461,9 +438,9 @@ const CONFIG = {
     text: [
       "CoolUnite er en velgørenhedsfond, der arbejder for at gøre en forskel for sårbare, sygdomsramte og udsatte børn. Gennem deres arbejde skaber de håb, gode oplevelser og muligheder for børn, der har brug for en ekstra håndsrækning.",
       "I år er vi hos Café Kaiser stolte af at samarbejde med CoolUnite om Kaisers Julehjælp. Sammen ønsker vi at gøre en forskel for 100 børn og deres familier og være med til at skabe en jul, hvor der også er plads til glæde, håb og gode oplevelser – uanset familiens økonomiske situation.",
-      "Vi er utrolige taknemmelige for samarbejdet med CoolUnite, som gør det muligt at gøre en forskel for familier i, der har brug for en hjælpende hånd i julen.",
-      "Sammen kan vi gøre en lille handling til en stor forskel ❤️"
-      
+      "Vi er utrolig taknemmelige for samarbejdet og for, at CoolUnite er med til at gøre Kaisers Julehjælp mulig.",
+      "Sammen kan vi gøre en lille handling til en stor forskel ❤️",
+      "Vi er taknemmelige for samarbejdet med CoolUnite, som gør det muligt at gøre en forskel for familier i nærområdet, der har brug for en hjælpende hånd i julen."
     ]
   },
 
@@ -644,23 +621,6 @@ if (CONFIG.partnerUrl) $('partnerUrl').href = CONFIG.partnerUrl; else $('partner
   const A = CONFIG.apply;
   $('applyTitle').textContent = A.title;
   $('applyText').innerHTML = `<p>${A.intro}</p><p>${A.criteriaLead}</p><ol class="criteria">${A.criteria.map(c => `<li>${c}</li>`).join('')}</ol><h3 class="how">${A.howTitle}</h3>${A.how.map(t => `<p>${t}</p>`).join('')}<p>${A.outro}</p>`;
-  const m = $('applyMail'); m.textContent = A.email; m.href = 'mailto:' + A.email;
-  $('applyForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = id => $(id).value.trim();
-    const req = ['fKontakt','fTlf','fVej','fPost','fBy','fNavn','fAlder','fBesked','fLink1','fLink2','fLink3'];
-    const missing = req.filter(id => !v(id));
-    req.forEach(id => $(id).style.borderColor = v(id) ? '' : '#c55');
-    $('applyErr').style.display = missing.length ? 'block' : 'none';
-    if (missing.length) return;
-    const body =
-      'KONTAKTPERSON\nNavn: ' + v('fKontakt') + '\nTelefon: ' + v('fTlf') + '\n\n' +
-      'ADRESSE\n' + v('fVej') + '\n' + v('fPost') + ' ' + v('fBy') + '\n\n' +
-      'BARNET\nNavn: ' + v('fNavn') + '\nAlder: ' + v('fAlder') + '\n\n' +
-      'HVORFOR SØGER DU/I KAISERS JULEHJÆLP?\n' + v('fBesked') + '\n\n' +
-      'ØNSKELISTE\nGave 1: ' + v('fLink1') + '\nGave 2: ' + v('fLink2') + '\nGave 3: ' + v('fLink3') + '\n';
-    location.href = 'mailto:' + A.email + '?subject=' + encodeURIComponent(A.subject + ' — ' + v('fNavn')) + '&body=' + encodeURIComponent(body);
-  });
 })();
 
 // sne — lag med dybde: små/fjerne flager, store sløret i forgrunden, svaj og vind
