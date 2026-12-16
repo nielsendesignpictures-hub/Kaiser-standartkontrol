@@ -523,6 +523,13 @@ function submitItem(){
   Object.keys(fields).forEach(k => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; form.appendChild(i); });
   document.body.appendChild(form);
   form.submit();
+  // Send også til Rasmus' håndværker-app (så sagen lander dér + push til Rasmus)
+  try {
+    fetch("https://kaiser-live-dashboard.onrender.com/api/hv/hub/issues", {
+      method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ noegle:"kz7Qm4Vx9TbN2sLd8RwP3hYc", date, location, area, issueType, severity, description, source })
+    }).catch(()=>{});
+  } catch (_) {}
 
   setTimeout(() => {
     form.remove();
