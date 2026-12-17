@@ -645,7 +645,7 @@ const LOC_KEY = "kaiser_kitchenpct_loc";
 const CACHE_BADGE_KEY = "kaiser_drift_badge_cache_v3";
 const CACHE_CAT_KEY = "kaiser_drift_catering_cache_v3";
 const RELOAD_HOUR = 4;
-const LOCATIONS = ["Helsingør","Hillerød","Farum","Hørsholm","Vanløse","Sydhavnen","Waves"];
+const LOCATIONS = ["Helsingør","Hillerød","Farum","Hørsholm","Vanløse","Sydhavnen","Waves","Nørrebro"];
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
 
@@ -1366,12 +1366,25 @@ const DT = (function(){
       return dateToIsoLocal(dt);
     }
 
+    /* ISO-ugenummer (uge 1 = ugen med årets første torsdag) */
+    function isoWeekNumber(dateIso){
+      const dt = isoToDateLocal(dateIso);
+      const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+      const dow = t.getUTCDay() || 7;
+      t.setUTCDate(t.getUTCDate() + 4 - dow);
+      const yStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+      return Math.ceil((((t - yStart) / 86400000) + 1) / 7);
+    }
+
     function isDueOn(rule, dateIso){
       if (!rule || rule.kind === "daily") return true;
 
       if (rule.kind === "weekly") {
         const d = isoDow(dateIso);
-        return (rule.days || []).includes(d);
+        if (!(rule.days || []).includes(d)) return false;
+        if (rule.weeks === "odd")  return isoWeekNumber(dateIso) % 2 === 1;
+        if (rule.weeks === "even") return isoWeekNumber(dateIso) % 2 === 0;
+        return true;
       }
 
       if (rule.kind === "interval") {
@@ -1399,7 +1412,7 @@ const DT = (function(){
       if (!rule || rule.kind === "daily") return dateIso;
 
       if (rule.kind === "weekly") {
-        for (let i=0;i<7;i++){
+        for (let i=0;i<15;i++){
           const cand = addDaysIso(dateIso, -i);
           if (isDueOn(rule, cand)) return cand;
         }
@@ -1449,7 +1462,7 @@ const L_FAR = "Café Kaiser Farum";
 const L_VAN = "Café Kaiser Vanløse";
 const L_SYD = "Café Kaiser Sydhavnen";
 const L_WAV = "Café Kaiser Waves";
-
+const L_NOR = "Café Kaiser Nørrebro";
 
 const NO_TOILETS = [
   L_HIL,
@@ -1519,8 +1532,10 @@ function addStandardDrift(loc){
    STANDARD DRIFT TIL ALLE CAFÉER
 ========================================================= */
 
-/* Sydhavnen er IKKE med her — den har sin egen komplette driftliste nedenfor.
-   De øvrige caféer får standardlisten + deres egne specialopgaver. */
+/* Sydhavnen har sin egen komplette driftliste (se nedenfor).
+   Waves har ENDNU IKKE egne drift-/rengøringsopgaver — den kører
+   midlertidigt på standardlisten, indtil Café Kaiser sender den
+   rigtige åbne-/luk-/rengøringsliste. */
 [
   L_HEL,
   L_HOR,
@@ -1874,7 +1889,6 @@ addDrift(L_VAN, "morning", "Hæld kogende vand i håndvask afløb");
 
 addDrift(L_VAN, "lunch", "Skift skraldepose");
 addDrift(L_VAN, "lunch", "Dæk op til resevationer");
-addDrift(L_VAN, "lunch", "Fjern udløbet frugt");
 addDrift(L_VAN, "lunch", "Skyl spildbakker & pantboksen");
 addDrift(L_VAN, "lunch", "Puds bestik");
 addDrift(L_VAN, "lunch", "Bestil varer - ikke lørdag");
@@ -1937,8 +1951,8 @@ addDrift(L_SYD, "morning", "Kør espressomaskinen igennem med kogende vand");
 addDrift(L_SYD, "morning", "Tælle kassen");
 addDrift(L_SYD, "morning", "Tilføj kogende vand i afløb");
 addDrift(L_SYD, "morning", "Fyld div. sugerør, servietter, sukker og chokolade, drikkevarer op i baren, hvis der mangler");
-addDrift(L_SYD, "morning", "Lav filterkaffe");
-addDrift(L_SYD, "morning", "Lav smoothie og shake");
+addDrift(L_SYD, "morning", "Lav filterkaffe", { kind:"weekly", days:[D.sat, D.sun] }, "Lørdag/Søndag");
+addDrift(L_SYD, "morning", "Lav smoothie og shake", { kind:"weekly", days:[D.sat, D.sun] }, "Lørdag/Søndag");
 addDrift(L_SYD, "morning", "Sæt flatpay terminalerne klar til brug");
 addDrift(L_SYD, "morning", "Lav 3 grå klude og 1 blå pudseklud klar");
 
@@ -1946,12 +1960,12 @@ addDrift(L_SYD, "morning", "Lav 3 grå klude og 1 blå pudseklud klar");
 addDrift(L_SYD, "morning", "Tjek om reservationer er dækket op til frokosten");
 addDrift(L_SYD, "morning", "Sæt lys på bordene og opladeren ud i køkkengangen");
 addDrift(L_SYD, "morning", "Sæt BC på plads");
-addDrift(L_SYD, "morning", "Åben for glasdørene");
 addDrift(L_SYD, "morning", "Sæt frokostplaylisten på");
 addDrift(L_SYD, "morning", "Briefing med køkkenet om dagen - bliver der travlt, stille osv.");
 
 /* ÅBNE - UDENFOR */
-addDrift(L_SYD, "morning", "Sæt planter, lys, salt og peber på bordene");
+addDrift(L_SYD, "morning", "Tag planter, lys, salt og peber, og tæpper ud i fronten");
+addDrift(L_SYD, "morning", "Tænd lyskæden");
 addDrift(L_SYD, "morning", "Åben parasollerne på det store område");
 addDrift(L_SYD, "morning", "Sæt A skiltet og champagne rack udenfor (spørg køkkenet om hjælp)");
 
@@ -1966,6 +1980,7 @@ addDrift(L_SYD, "lunch", "Stil borde og stole pænt udenfor");
 addDrift(L_SYD, "lunch", "Sæt aftenplaylisten på");
 addDrift(L_SYD, "lunch", "Bestil BC (skiftlederen)");
 addDrift(L_SYD, "lunch", "Briefing med køkkenet til aftenrykket - reservationer, forventet travlhed m.m.");
+addDrift(L_SYD, "lunch", "Rengøring af opvaskemaskinen ved brug af hygiejneprogrammet - Skyl også filteret samt tag en våd klud inde i hele maskinen");
 
 /* LUKKE - BAR */
 addDrift(L_SYD, "evening", "Sæt barting ud til opvask så tidligt som muligt");
@@ -1980,7 +1995,7 @@ addDrift(L_SYD, "evening", "Fylde kage op");
 addDrift(L_SYD, "evening", "Tør alle overflader af i baren");
 addDrift(L_SYD, "evening", "Sæt opvask på plads");
 addDrift(L_SYD, "evening", "Fylde op med sugerør, servietter, sukker og chokolade");
-addDrift(L_SYD, "evening", "Slukke opvaskemaskinen");
+addDrift(L_SYD, "evening", "Sluk opvaskemaskinen ved brug af hygiejneprogrammet");
 addDrift(L_SYD, "evening", "Slukke lys i køleskab og kagemontre");
 addDrift(L_SYD, "evening", "Send skiftlederrapport");
 addDrift(L_SYD, "evening", "Lukke kassen – send kasserapport til Rosa og Christian");
@@ -1993,7 +2008,6 @@ addDrift(L_SYD, "evening", "Tør alle borde af");
 addDrift(L_SYD, "evening", "Sæt stolene pænt");
 addDrift(L_SYD, "evening", "Dæk op til reservationer dagen efter (indtil kl. 13 reservationer)");
 addDrift(L_SYD, "evening", "Samle lys og sætte til opladning");
-addDrift(L_SYD, "evening", "Luk glasdørene");
 addDrift(L_SYD, "evening", "Opfyldning og rengøring af toiletter (både gæste- og personaletoiletter)");
 addDrift(L_SYD, "evening", "Støvsug hele cafeen");
 
@@ -2019,7 +2033,7 @@ addDrift(L_SYD, "evening", "Samle alle planter, lys, salt og peber og tag indenf
 addDrift(L_SYD, "evening", "Tør alle bordene af");
 addDrift(L_SYD, "evening", "Fej på alle områderne");
 addDrift(L_SYD, "evening", "Slå parasollerne ned");
-addDrift(L_SYD, "evening", "Sluk varmelamperne");
+addDrift(L_SYD, "evening", "Sluk lyskæden og varmelamperne");
 addDrift(L_SYD, "evening", "Tage A skiltet og champagne rack ind (spørg køkkenet om hjælp)");
 
 /* =========================================================
@@ -2234,11 +2248,13 @@ addClean(L_VAN, "Bar",          "weekly", "Rengør sirupspumper & tør sirupsfla
          { kind:"weekly", days:[D.mon] });
 addClean(L_VAN, "Service/Gulv", "weekly", "Rengør barnestole",
          { kind:"weekly", days:[D.mon] });
+addClean(L_VAN, "Bar",          "weekly", "Sæt Kaiser klistermærker på takeaway krus og plastikkopper",
+         { kind:"weekly", days:[D.wed] });
+addClean(L_VAN, "Bar",          "weekly", "Rengør espresso maskinen (fjern kopper og tør fladen af)",
+         { kind:"weekly", days:[D.wed] });
 addClean(L_VAN, "Bar",          "weekly", "Fyld salt & peberkværne op",
          { kind:"weekly", days:[D.mon] });
 addClean(L_VAN, "Bar",          "weekly", "Postmix-dutter skal dyppes i varmt vand",
-         { kind:"weekly", days:[D.mon] });
-addClean(L_VAN, "Bar",          "weekly", "Vask gulvet i baren - tag tingene ud",
          { kind:"weekly", days:[D.mon] });
 
 
@@ -2311,6 +2327,8 @@ addClean(L_VAN, "Bar",          "weekly", "Rengør blenderen grundigt",
 addClean(L_VAN, "Service/Gulv", "weekly", "Flyt alle borde & fej gulvet under",
          { kind:"weekly", days:[D.sun] });
 addClean(L_VAN, "Service/Gulv", "weekly", "Tjek om bordene står lige & ret (inkl. vippeborde)",
+         { kind:"weekly", days:[D.sun] });
+addClean(L_VAN, "Bar",          "weekly", "Rengør gulvet i baren – tag tingene ud",
          { kind:"weekly", days:[D.sun] });
 addClean(L_VAN, "Lager/Udendørs","weekly", "Ryd op på lageret – sortér & smid unyttige ting ud",
          { kind:"weekly", days:[D.sun] });
@@ -2483,6 +2501,144 @@ addClean(L_HIL, "Toilet", "weekly",
 
 
 /* =========================================================
+   WAVES – RENGØRING
+========================================================= */
+
+addClean(L_WAV, "Toilet", "weekly", "Gør toilettet rent (VIGTIGT)", { kind:"weekly", days:[D.mon, D.tue, D.wed, D.thu, D.fri, D.sat, D.sun] }, "Hver dag");
+// MANDAG
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør skillevægge, rumdelere og hylder i caféen", { kind:"weekly", days:[D.mon] });
+addClean(L_WAV, "Bar", "weekly", "Rengør kagemontren", { kind:"weekly", days:[D.mon] });
+addClean(L_WAV, "Bar", "weekly", "Rengøring af ismaskinen + isknuser i baren", { kind:"weekly", days:[D.mon] });
+addClean(L_WAV, "Bar", "weekly", "Rengør blender (aften, når man lukker baren)", { kind:"weekly", days:[D.mon] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør skraldespanden (aften, når man lukker baren)", { kind:"weekly", days:[D.mon] });
+// TIRSDAG
+addClean(L_WAV, "Bar", "weekly", "Rengør alle sorte hylder i baren", { kind:"weekly", days:[D.tue] });
+addClean(L_WAV, "Lager/Udendørs", "weekly", "Vask gulvet i gangen ved kølebokse", { kind:"weekly", days:[D.tue], weeks:"odd" }, "Tirsdag i ulige uger");
+addClean(L_WAV, "Køkken", "weekly", "Vask gulvet i køkkenet", { kind:"weekly", days:[D.tue], weeks:"even" }, "Tirsdag i lige uger");
+addClean(L_WAV, "Bar", "weekly", "Rengør øl stativ (alle ølglas skal ud og der skal tørres grundigt af)", { kind:"weekly", days:[D.tue] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør alle lys og blomstervaser på bordene", { kind:"weekly", days:[D.tue] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Tør alle bordben og stoleben i Front og Børneområde", { kind:"weekly", days:[D.tue] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør standere (Servicelovers, stumtjenere, sprit + tjek strøm)", { kind:"weekly", days:[D.tue] });
+// ONSDAG
+addClean(L_WAV, "Bar", "weekly", "Rens sirup pumperne i baren med kogende vand", { kind:"weekly", days:[D.wed] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Støv alle pærer i caféen af og udskift defekte pærer (aften)", { kind:"weekly", days:[D.wed] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Puds glasset i alle båsene", { kind:"weekly", days:[D.wed] });
+addClean(L_WAV, "Bar", "weekly", "Rengør beholder i softice baren", { kind:"weekly", days:[D.wed] });
+// TORSDAG
+addClean(L_WAV, "Bar", "weekly", "Fyld salt- og peberkværne op hvis brug for det (åben)", { kind:"weekly", days:[D.thu] });
+addClean(L_WAV, "Bar", "weekly", "Oprydning i baren", { kind:"weekly", days:[D.thu] });
+addClean(L_WAV, "Lager/Udendørs", "weekly", "Rengør på lageret og ølrum", { kind:"weekly", days:[D.thu] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Tør alle bordben og stoleben i Bag og VIP", { kind:"weekly", days:[D.thu] });
+// FREDAG
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør under borde (fjern tyggegummi etc.)", { kind:"weekly", days:[D.fri] });
+addClean(L_WAV, "Bar", "weekly", "Rengøring af alle beholdere (til bestik, teskeer, sukker, osv.) og bag dem", { kind:"weekly", days:[D.fri] });
+addClean(L_WAV, "Bestilling", "weekly", "Bestil Royal, Vin, Kaffe og Te inden kl. 16 (VIGTIGT)", { kind:"weekly", days:[D.fri] });
+// LØRDAG
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør skillevægge, rumdelere og hylder i caféen", { kind:"weekly", days:[D.sat] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Vask sofaerne af grundigt (husk også mellem revnerne)", { kind:"weekly", days:[D.sat] });
+// SØNDAG
+addClean(L_WAV, "Bar", "weekly", "Rengør køleskabe i baren og tjek dato på alt (alt skal ud og gøres grundigt rent, både udenpå og indeni)", { kind:"weekly", days:[D.sun] });
+addClean(L_WAV, "Lager/Udendørs", "weekly", "Ryd op på lageret og gangen (støvsug og vask gulv)", { kind:"weekly", days:[D.sun] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør alle højstole i opvaskemaskinen", { kind:"weekly", days:[D.sun] });
+addClean(L_WAV, "Service/Gulv", "weekly", "Alle klodser i legerummet skal i opvaskemaskinen", { kind:"weekly", days:[D.sun] });
+addClean(L_WAV, "Bar", "weekly", "Rengør beholder i softice baren", { kind:"weekly", days:[D.sun] });
+// MÅNEDLIGE
+addClean(L_WAV, "Lager/Udendørs", "weekly", "Rengør øl rum hylder og sirup hoveder", { kind:"monthlyNthWeekday", weekday:D.thu, nth:1 }, "1. torsdag");
+addClean(L_WAV, "Service/Gulv", "weekly", "Rengør gitter", { kind:"monthlyNthWeekday", weekday:D.thu, nth:2 }, "2. torsdag");
+addClean(L_WAV, "Service/Gulv", "weekly", "Støv loft spots lamper af", { kind:"monthlyNthWeekday", weekday:D.thu, nth:3 }, "3. torsdag");
+
+/* =========================================================
+   NØRREBRO – egen komplette drift- og rengøringsliste
+   (bruger IKKE standardlisten)
+========================================================= */
+
+addDrift(L_NOR, "morning", "Sætte varer på plads");
+addDrift(L_NOR, "morning", "Tælle kassen");
+addDrift(L_NOR, "morning", "Sætte lys på bordene");
+addDrift(L_NOR, "morning", "Tjek op på reservationerne");
+addDrift(L_NOR, "morning", "Åbne udenfor");
+addDrift(L_NOR, "morning", "Sæt A-skilte ud");
+addDrift(L_NOR, "morning", "Klargør postmix og fadølsanlæg");
+addDrift(L_NOR, "morning", "Åbne kaffemaskinen");
+addDrift(L_NOR, "morning", "Sætte filterkaffe over");
+addDrift(L_NOR, "morning", "Lav smoothie og shake klar");
+addDrift(L_NOR, "morning", "Lav 3 grå klude og 1 blå klud klar");
+addDrift(L_NOR, "morning", "Sæt flatpay terminaler klar til brug");
+addDrift(L_NOR, "morning", "Hæld kogende vand i afløb");
+addDrift(L_NOR, "morning", "Tænd musikken");
+addDrift(L_NOR, "lunch", "Tæl brunchsedler");
+addDrift(L_NOR, "lunch", "Tjek om toiletterne er pæne og rene og om der skal fyldes op");
+addDrift(L_NOR, "lunch", "Fyld op i barkøleskabene");
+addDrift(L_NOR, "lunch", "Fyld op med sukker, chokolade, sugerør m.m.");
+addDrift(L_NOR, "lunch", "Tag en fejer i caféen");
+addDrift(L_NOR, "lunch", "Tag en runde udenfor og sæt borde og stole pænt");
+addDrift(L_NOR, "lunch", "Dæk op til reservationerne om aftenen");
+addDrift(L_NOR, "lunch", "Sæt aftenplayliste på");
+addDrift(L_NOR, "lunch", "Skift vandet på opvaskemaskinen");
+addDrift(L_NOR, "lunch", "Puds bestik og sæt glas på plads");
+addDrift(L_NOR, "lunch", "Rengør baroverflader og spildbakkerne");
+addDrift(L_NOR, "lunch", "Bestil BC varer (Til skiftlederen)");
+addDrift(L_NOR, "lunch", "Lav frokost skiftlederrapport (Til skiftlederen)");
+addDrift(L_NOR, "evening", "Dæk op til reservationer til dagen efter (til og med kl 13)");
+addDrift(L_NOR, "evening", "Fyld op i barkøleskabe");
+addDrift(L_NOR, "evening", "Fyld op med sukker, chokolade, sugerør m.m.");
+addDrift(L_NOR, "evening", "Opfyldning af kager i kagemontre (Husk at skrive dem ind på hubben)");
+addDrift(L_NOR, "evening", "Rengør vask og hæld kogende vand i afløbet");
+addDrift(L_NOR, "evening", "Få vasket barting (spildbakker, mælkekander, kaffeting m.m.)");
+addDrift(L_NOR, "evening", "Tøm skraldespanden");
+addDrift(L_NOR, "evening", "Puds bestik og sæt glas på plads");
+addDrift(L_NOR, "evening", "Tør alle overflader i baren af");
+addDrift(L_NOR, "evening", "Sprit alle bordene i caféen af");
+addDrift(L_NOR, "evening", "Tag en grundig fejer i caféen");
+addDrift(L_NOR, "evening", "Samle lys og sætte til opladning");
+addDrift(L_NOR, "evening", "Tag en runde udenfor og sæt borde og stole pænt");
+addDrift(L_NOR, "evening", "Tag alle udendørsting ind (planter, lys, A-skilte, tæpper)");
+addDrift(L_NOR, "evening", "Luk sodavandsanlægget");
+addDrift(L_NOR, "evening", "Luk kaffemaskinen");
+addDrift(L_NOR, "evening", "Læg espresso-filter og håndtag i varmt vand");
+addDrift(L_NOR, "evening", "Smid brugte klude til vask og læg nye klar");
+addDrift(L_NOR, "evening", "Tælle kassen og send kasserapport til Rosa og Christian");
+addDrift(L_NOR, "evening", "Sætte telefoner, tablets og dankortterminaler til opladning");
+addDrift(L_NOR, "evening", "Lav aften skiftlederrapport (Til skiftlederen)");
+addDrift(L_NOR, "evening", "Støvsug og vask gulvet i baren og hele caféen", { kind:"weekly", days:[D.wed, D.sun] }, "Onsdag/Søndag");
+
+addClean(L_NOR, "Bar", "weekly", "Ryd op og gør rent i pultene (både udvendig og indvendig)", { kind:"weekly", days:[D.mon] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Tør A skiltene af med en våd klud", { kind:"weekly", days:[D.mon] });
+addClean(L_NOR, "Bar", "weekly", "Rengør alle sorte hylder i baren + puds spejlene", { kind:"weekly", days:[D.mon] });
+addClean(L_NOR, "Bar", "weekly", "Rengør ovenpå og under kaffemaskinen samt ved filterkaffen", { kind:"weekly", days:[D.mon] });
+addClean(L_NOR, "Lager/Udendørs", "weekly", "Rengør øl-køleskabet på lageret + begge filtre (hver 14. dag)", { kind:"interval", everyDays:14, anchor:"2026-01-05" }, "14. dag");
+addClean(L_NOR, "Køkken", "weekly", "Rengør den lille fryser i køkkenet", { kind:"weekly", days:[D.tue] });
+addClean(L_NOR, "Bar", "weekly", "Tag en våd klud over fadølsanlæg og sodavand", { kind:"weekly", days:[D.tue] });
+addClean(L_NOR, "Bar", "weekly", "Rengøring af alle baroverflader (også under kassen, ved vandglas, bestikbakkerne m.m.)", { kind:"weekly", days:[D.tue] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Tæpper skal bankes og foldes pænt sammen", { kind:"weekly", days:[D.tue] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Tør alle sofaer og stole af med en våd klud (husk revnerne!)", { kind:"weekly", days:[D.tue] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Tør støv af i caféen (hylderne, loftdekorationer m.m.)", { kind:"weekly", days:[D.wed] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Støv alle pærer i caféen af og udskift defekte pærer", { kind:"weekly", days:[D.wed] });
+addClean(L_NOR, "Bar", "weekly", "Tjek datoer på alle kølevarer i baren + fustager og postmix", { kind:"weekly", days:[D.wed] });
+addClean(L_NOR, "Bar", "weekly", "Rengør isknuser (både indvendig og udvendig)", { kind:"weekly", days:[D.wed] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Puds de små vinduer på skillevægge + de sorte kanter!", { kind:"weekly", days:[D.thu] });
+addClean(L_NOR, "Bar", "weekly", "Grundig rengøring af barskraldespanden samt dens indhak", { kind:"weekly", days:[D.thu] });
+addClean(L_NOR, "Bar", "weekly", "Rengør gulvet i baren (Tag tingene ud og rengør under)", { kind:"weekly", days:[D.thu] });
+addClean(L_NOR, "Bar", "weekly", "Oprydning i baren - smid alt ud vi ikke bruger", { kind:"weekly", days:[D.thu] });
+addClean(L_NOR, "Bar", "weekly", "Fyld op på te, kakao m.m.", { kind:"weekly", days:[D.thu] });
+addClean(L_NOR, "Bar", "weekly", "Rengøring af alle beholdere (til bestik, teskeer, sukker, chokolade m.m.)", { kind:"weekly", days:[D.fri] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Rengør de indendørs plantekasser", { kind:"weekly", days:[D.fri] });
+addClean(L_NOR, "Bar", "weekly", "Rengør alle touchskærme og tegnetablets", { kind:"weekly", days:[D.fri] });
+addClean(L_NOR, "Bar", "weekly", "Fyld spritpistolerne op", { kind:"weekly", days:[D.fri] });
+addClean(L_NOR, "Bar", "weekly", "Rengøring af kagemontre", { kind:"weekly", days:[D.sat] });
+addClean(L_NOR, "Bar", "weekly", "Fyld salt- og peberkværne op", { kind:"weekly", days:[D.sat] });
+addClean(L_NOR, "Bar", "weekly", "Fyr alle bakker i opvaskemaskinen", { kind:"weekly", days:[D.sat] });
+addClean(L_NOR, "Bar", "weekly", "Rengør pumperne til sirupperne med kogende vand", { kind:"weekly", days:[D.sat] });
+addClean(L_NOR, "Bar", "weekly", "Rengøring af isterningmaskinen (Notér på E-smiley)", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Bar", "weekly", "Rengør køleskabe (puds glas indvendig og udvendig samt tør indvendige hylder af med en våd klud)", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Bar", "weekly", "Tjek datoer på alle kølevarer i baren + fustager og postmix", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Service/Gulv", "weekly", "Rengør alle barnestole – fyr dem evt. i opvaskemaskinen", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Bar", "weekly", "Rengøring af hele blenderen", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Lager/Udendørs", "weekly", "Ryd op på lageret (Sortér og smid unødvendige ting ud)", { kind:"weekly", days:[D.sun] });
+addClean(L_NOR, "Toilet", "weekly", "Grundig rengøring af toiletter (det sædvanlige + rengøring nede bag toiletterne, ved listerne, under vasken, panelerne, afløbet i vasken m.m.)", { kind:"weekly", days:[D.sun] });
+
+
+/* =========================================================
    SYDHAVNEN – RENGØRING
 ========================================================= */
 
@@ -2497,6 +2653,7 @@ addClean(L_SYD, "Lager/Udendørs", "weekly", "Rengør øl-køleskabet i kældere
 addClean(L_SYD, "Bar", "weekly", "Tag en våd klud over fadølsanlæg og sodavand", { kind:"weekly", days:[D.tue] });
 addClean(L_SYD, "Service/Gulv", "weekly", "Tæpper skal bankes og foldes pænt sammen", { kind:"weekly", days:[D.tue] });
 addClean(L_SYD, "Service/Gulv", "weekly", "Tør alle sofaer og stole af med en våd klud (husk i revnerne)", { kind:"weekly", days:[D.tue] });
+addClean(L_SYD, "Bar", "weekly", "Grundig rengøring af alle bordpladerne i baren - ryk sirupper, vandglas, bestikbakker m.m.", { kind:"weekly", days:[D.tue] });
 
 // ONSDAG
 addClean(L_SYD, "Service/Gulv", "weekly", "Støv de to hylder i caféen af", { kind:"weekly", days:[D.wed] });
@@ -2504,15 +2661,20 @@ addClean(L_SYD, "Service/Gulv", "weekly", "Støv alle pærer i caféen af og uds
 addClean(L_SYD, "Bar", "weekly", "Tjek datoer på alle kølevarer i baren (mælk, juice, vin m.m.)", { kind:"weekly", days:[D.wed] });
 addClean(L_SYD, "Bar", "weekly", "Rengør isknuser (både indvendig og udvendig)", { kind:"weekly", days:[D.wed] });
 addClean(L_SYD, "Service/Gulv", "weekly", "Rengør de indendørs plantekasser", { kind:"weekly", days:[D.wed] });
+addClean(L_SYD, "Køkken", "weekly", "Lav eSmiley temp. kontrol", { kind:"weekly", days:[D.wed] });
 
 // TORSDAG
 addClean(L_SYD, "Service/Gulv", "weekly", "Puds de små vinduer på skillevægge + de sorte kanter!", { kind:"weekly", days:[D.thu] });
 addClean(L_SYD, "Bar", "weekly", "Rengøring af isterningmaskinen i baren (Notér på E-smiley)", { kind:"weekly", days:[D.thu] });
 addClean(L_SYD, "Bar", "weekly", "Rengør køleskabene med skufferne", { kind:"weekly", days:[D.thu] });
+addClean(L_SYD, "Service/Gulv", "weekly", "Rengøring af væggen ved køkkenåbningen", { kind:"weekly", days:[D.thu] });
+addClean(L_SYD, "Service/Gulv", "weekly", "Rengøring af vindueskarmene med en våd klud ved bord 4 og 6", { kind:"weekly", days:[D.thu] });
 
 // FREDAG
 addClean(L_SYD, "Køkken", "weekly", "Rengøring af alle beholdere (til bestik, teskeer, sukker, osv.)", { kind:"weekly", days:[D.fri] });
 addClean(L_SYD, "Bar", "weekly", "Rengøring af vinkøleskabet indeni, udenpå og ovenpå", { kind:"weekly", days:[D.fri] });
+addClean(L_SYD, "Service/Gulv", "weekly", "Rengøring af reolen til spil", { kind:"weekly", days:[D.fri] });
+addClean(L_SYD, "Bar", "weekly", "Tag en våd klud over glasstangen", { kind:"weekly", days:[D.fri] });
 
 // LØRDAG
 addClean(L_SYD, "Bar", "weekly", "Rengør kagemontre", { kind:"weekly", days:[D.sat] });
