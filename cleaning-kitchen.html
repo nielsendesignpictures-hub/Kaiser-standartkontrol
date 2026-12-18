@@ -301,6 +301,11 @@
       "Café Kaiser Sydhavnen": { lat: 55.6475, lng: 12.5625 }
     };
 
+    // Completion mail: sent once when a day's list is fully done (FormSubmit AJAX endpoint).
+    // Set COMPLETE_MAIL_LOCS to e.g. ["Café Kaiser Waves"] to limit it; null = all locations.
+    const COMPLETE_MAIL_TO = "candee@cafekaiser.dk";
+    const COMPLETE_MAIL_LOCS = ["Café Kaiser Waves"];
+
     const QUOTES = [
       "Your effort makes the difference.",
       "Details create excellence.",
@@ -456,6 +461,21 @@
             "Kitchen door"
           ]
         }
+      },
+
+      // Waves: standard list + extra weekly tasks by even/odd ISO week
+      list_waves: {
+        ...BASE_LIST,
+        everyday: [
+          ...BASE_LIST.everyday,
+          "Organize the fridge",
+          "Check fridge if dates are good",
+          "Old things out"
+        ],
+        weeklyEven: {
+          tue: ["Wash the kitchen floor (even weeks)"]
+        },
+        weeklyOdd: {}
       }
     };
 
@@ -469,7 +489,8 @@
       "Café Kaiser Farum": "list_farum",
       "Café Kaiser Sydhavnen": "list_farum",
 
-      "Café Kaiser Helsingør": "list1"
+      "Café Kaiser Helsingør": "list1",
+      "Café Kaiser Waves": "list_waves"
     };
 
     function getListForLocation(loc){
@@ -559,6 +580,7 @@
     function kProgress(loc, week, day){ return `${keyBase}_progress_${loc}_${week}_${day}`; }
     function kDone(loc, week, day){ return `${keyBase}_done_${loc}_${week}_${day}`; }
     function kDoneBy(loc, week, day){ return `${keyBase}_doneby_${loc}_${week}_${day}`; }
+    function kMail(loc, week, day){ return `${keyBase}_mailsent_${loc}_${week}_${day}`; }
 
     // ===== DOM =====
     const weekKeyText = $("weekKeyText");
@@ -626,7 +648,12 @@
         tasks: (L.everynight || []).map((text, i) => ({ id:`N${i+1}`, text }))
       });
 
-      const weeklyExtra = (L.weekly && L.weekly[dayKey]) ? L.weekly[dayKey] : [];
+      const wkNo = parseInt(String(state.weekKey).split("-W")[1], 10) || 0;
+      const parityMap = (wkNo % 2 === 0) ? L.weeklyEven : L.weeklyOdd;
+      const weeklyExtra = [
+        ...((L.weekly && L.weekly[dayKey]) ? L.weekly[dayKey] : []),
+        ...((parityMap && parityMap[dayKey]) ? parityMap[dayKey] : [])
+      ];
       sections.push({
         secId: "weekly",
         title: "Weekly deep clean",
@@ -774,6 +801,59 @@
       });
     }
 
+    // ===== Completion mail =====
+    const mailInFlight = {};
+    async function sendCompleteMail(){
+      const loc = state.loc, week = state.weekKey, day = state.day;
+      if (!loc) return;
+      if (COMPLETE_MAIL_LOCS && !COMPLETE_MAIL_LOCS.includes(loc)) return;
+      const mk = kMail(loc, week, day);
+      if (localStorage.getItem(mk) || mailInFlight[mk]) return;
+      const meta = getDoneMeta();
+      if (!meta) return;
+      mailInFlight[mk] = true;
+
+      const dayFull = (DAYS.find(x => x.key === day) || {}).full || day;
+      const secs = buildSectionsForDay(loc, day).filter(sc => sc.tasks.length);
+      const total = secs.reduce((n, sc) => n + sc.tasks.length, 0);
+      const lines = [];
+      lines.push("Kitchen cleaning – COMPLETED");
+      lines.push("");
+      lines.push("Location: " + loc);
+      lines.push("Week: " + week);
+      lines.push("Day: " + dayFull);
+      lines.push("Date: " + dayKeyISO());
+      lines.push("Completed: " + (meta.doneAt || nowDK()));
+      lines.push("Performed by: " + (meta.doneBy || "-"));
+      lines.push("All " + total + " tasks done.");
+      secs.forEach(sc => {
+        lines.push("");
+        lines.push(sc.title + " (" + sc.tasks.length + "):");
+        sc.tasks.forEach(t => lines.push("✓ " + t.text));
+      });
+
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/" + COMPLETE_MAIL_TO, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            _subject: "Kitchen cleaning DONE – " + loc + " – " + week + " – " + dayFull,
+            _captcha: "false",
+            _template: "box",
+            Report: lines.join("\n")
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && String(data.success) !== "false") {
+          localStorage.setItem(mk, nowDK());
+        }
+      } catch(e) {
+        // offline/blocked – retried next time the page updates
+      } finally {
+        delete mailInFlight[mk];
+      }
+    }
+
     function updateSubject(loc, missCount){
       const wk = state.weekKey;
       const dayFull = (DAYS.find(x => x.key === state.day) || {}).full || state.day;
@@ -852,6 +932,7 @@
       }
 
       if (state.locked) {
+        sendCompleteMail();
         taskList.classList.add("hidden");
         doneBox.classList.remove("hidden");
 
