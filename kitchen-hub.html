@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -285,7 +285,17 @@ const LISTS = {
     sun: ["Big fridges","Ventilation (DEEP)","Shelves","Small fridges and oven","Trash bins","Door and tray stand","Kitchen door"]
   }}
 };
+/* Waves: standard list + 3 extra daily fridge tasks + kitchen floor on Tuesdays in even ISO weeks */
+LISTS.list_waves = { ...BASE_LIST,
+  everyday: [...BASE_LIST.everyday, "Organize the fridge", "Check fridge if dates are good", "Old things out"],
+  weeklyEven: { tue: ["Wash the kitchen floor (even weeks)"] },
+  weeklyOdd: {}
+};
+/* Completion mail (Waves only): sent once per day when every task is done */
+const COMPLETE_MAIL_TO = "candee@cafekaiser.dk";
+const COMPLETE_MAIL_LOCS = ["Café Kaiser Waves"];
 const LOCATION_TO_LIST = {
+  "Café Kaiser Waves":"list_waves",
   "Café Kaiser Vanløse":"list1","Café Kaiser Hillerød":"list1","Café Kaiser Helsingør":"list1",
   "Café Kaiser Hørsholm":"list_horsholm","Café Kaiser Farum":"list_farum","Café Kaiser Sydhavnen":"list_farum"
 };
@@ -431,7 +441,9 @@ const kWho  = () => CK+"_doneby_"+cleanLoc()+"_"+cWeek()+"_"+cDay()[0];
 function cList(){ return LISTS[LOCATION_TO_LIST[cleanLoc()]||"list1"]; }
 function cSections(){
   const L=cList(), d=cDay()[0];
-  return SECS.map(([k,label,p])=>({k,label,tasks:(k==="weekly"?(L.weekly[d]||[]):(L[k]||[])).map((text,i)=>({id:p+(i+1),text}))}));
+  const even=(parseInt(cWeek().split("-W")[1],10)||0)%2===0, par=even?L.weeklyEven:L.weeklyOdd;
+  const weekly=[...(L.weekly[d]||[]),...((par&&par[d])||[])];
+  return SECS.map(([k,label,p])=>({k,label,tasks:(k==="weekly"?weekly:(L[k]||[])).map((text,i)=>({id:p+(i+1),text}))}));
 }
 const nowSec = () => { const h=new Date().getHours(); return h<11?"morning":h<17?"everyday":"everynight"; };
 const progress = () => parse(store.get(kProg())) || {};
@@ -476,13 +488,27 @@ function finishModal(){
     '<div class="lbl">Done by</div><input class="input" id="cWho" placeholder="Your name" value="'+esc(store.get(kWho())||store.get(WHO_KEY)||"")+'">'+
     '<div style="margin-top:1rem"><button class="btn big" data-a="cSend">'+(miss?'Send missing ('+miss+')':'Complete day')+'</button></div></div>');
 }
+async function sendCompleteMail(who){
+  const loc=cleanLoc(); if(!COMPLETE_MAIL_LOCS.includes(loc)) return;
+  const mk=CK+"_mailsent_"+loc+"_"+cWeek()+"_"+cDay()[0];
+  if(store.get(mk)) return;
+  const secs=cSections().filter(s=>s.tasks.length), total=secs.reduce((n,s)=>n+s.tasks.length,0);
+  const lines=["Kitchen cleaning – COMPLETED","","Location: "+loc,"Week: "+cWeek(),"Day: "+cDay()[1],"Date: "+isoToday(),"Completed: "+new Date().toLocaleString("da-DK"),"Performed by: "+who,"Sent from: kitchen board","All "+total+" tasks done."];
+  secs.forEach(sc=>{ lines.push("",sc.label+" ("+sc.tasks.length+"):"); sc.tasks.forEach(t=>lines.push("✓ "+t.text)); });
+  try{
+    const r=await fetch("https://formsubmit.co/ajax/"+COMPLETE_MAIL_TO,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"Kitchen cleaning DONE – "+loc+" – "+cWeek()+" – "+cDay()[1],_captcha:"false",_template:"box",Report:lines.join("\n")})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&String(d.success)!=="false") store.set(mk,new Date().toLocaleString("da-DK"));
+  }catch(e){}
+}
 function sendCleaning(){
   const who=$("cWho").value.trim(), loc=cleanLoc();
   if(!who){ $("cWho").focus(); return; }
   closeModal();
   store.set(kWho(),who); store.set(WHO_KEY,who);
   const p=progress(), all=cSections().flatMap(s=>s.tasks), miss=all.filter(t=>!p[t.id]);
-  if(!miss.length){ store.set(kDone(),JSON.stringify({doneAt:new Date().toLocaleString("da-DK"),doneBy:who})); renderCleaning(); return; }
+  if(!miss.length){ store.set(kDone(),JSON.stringify({doneAt:new Date().toLocaleString("da-DK"),doneBy:who})); renderCleaning(); sendCompleteMail(who); return; }
   const lines=["Kitchen cleaning – MISSING","","Location: "+loc,"Week: "+cWeek(),"Day: "+cDay()[1],"Date: "+isoToday(),"Time: "+new Date().toLocaleString("da-DK"),"Performed by: "+who,"Sent from: kitchen board","","Missing ("+miss.length+"):"];
   miss.forEach(t=>lines.push("— "+t.id+": "+t.text));
   postForm(CLEAN_MAIL,{_captcha:"false",_template:"box",_subject:"Kitchen cleaning – "+loc+" – "+cWeek()+" – "+cDay()[1]+" – Missing: "+miss.length,Report:lines.join("\n")});
