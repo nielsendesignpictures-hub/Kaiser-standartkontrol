@@ -39,6 +39,9 @@ input,textarea{user-select:text}
 
 /* ===== BOARD ===== */
 .board{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0.625rem;min-height:0}
+.leftCol{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0.625rem;min-height:0}
+#fList .fRow{cursor:pointer;margin-bottom:0.375rem;padding:0.4375rem 0.625rem}
+#fList .fRow b{font-size:0.875rem}
 .panel{background:#fff;border:1px solid var(--line);border-radius:1.125rem;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pHead{display:flex;align-items:center;gap:0.5rem;padding:0 0.875rem;min-height:3rem;border-bottom:1px solid var(--line);flex:none}
 .pTitle{font-size:0.8125rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:0.5rem}
@@ -96,7 +99,29 @@ input,textarea{user-select:text}
 .doneBox{padding:1.25rem;border-radius:0.875rem;background:var(--green2);color:var(--green);font-weight:800;text-align:center;line-height:1.5}
 
 /* ===== NAV ===== */
-.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0.4375rem}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0.4375rem}
+.nb .n{font-size:0.75rem;padding:0.1875rem 0.5rem;border-radius:62.4375rem;background:var(--red);color:#fff}
+.nb.fifo{background:var(--green2);border-color:#bfdcd2;color:var(--green)}
+.nb.fifo.due{background:var(--red);border-color:var(--red);color:#fff}
+.nb.fifo.due .n{background:#fff;color:var(--red)}
+.fGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem}
+.fItem{min-height:3.5rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);font-size:0.875rem;font-weight:800;color:var(--ink);cursor:pointer;padding:0.375rem;line-height:1.2;text-align:center}
+.fItem small{display:block;font-size:0.6875rem;font-weight:700;color:var(--muted);margin-top:0.125rem}
+.fGrpT{font-size:0.6875rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0.875rem 0 0.375rem}
+.fRow{display:flex;align-items:center;gap:0.625rem;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:0.75rem;padding:0.5rem 0.625rem;margin-bottom:0.4375rem;background:#fff}
+.fRow.soon{border-left-color:var(--amber);background:#fffcf6}
+.fRow.due{border-left-color:var(--red);background:var(--redSoft)}
+.fRow .fx{flex:1;min-width:0}
+.fRow b{font-size:0.9375rem}
+.fRow span{display:block;font-size:0.75rem;font-weight:700;color:var(--muted)}
+.fRow.due span{color:var(--red)}
+.fTag{font-size:0.75rem;font-weight:800;padding:0.25rem 0.5rem;border-radius:0.5rem;background:var(--green2);color:var(--green);white-space:nowrap}
+.fRow.soon .fTag{background:var(--amberSoft);color:var(--amber)} .fRow.due .fTag{background:var(--red);color:#fff}
+.fLabel{border:2px dashed var(--ink);border-radius:0.75rem;padding:0.75rem 1rem;font-size:1.125rem;font-weight:800;line-height:1.5;margin:0.75rem 0}
+.fDue{background:var(--redSoft);border:1.5px solid #ecc4bf;border-radius:0.875rem;padding:0.75rem 0.875rem;margin-bottom:0.5rem}
+.fDue b{font-size:1.0625rem;color:var(--red)}
+.fBtns{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.75rem}
+.fSm{min-height:2.5rem;padding:0 0.75rem;border-radius:0.625rem;border:1.5px solid var(--line);background:#fff;font-size:0.8125rem;font-weight:800;cursor:pointer;color:var(--ink)}
 .nb{min-height:3.5rem;border-radius:0.875rem;border:1px solid var(--line);background:#fff;font-size:0.9375rem;font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0 0.375rem;text-align:center;line-height:1.15}
 .nb.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 .nb .n{font-size:0.75rem;padding:0.1875rem 0.5rem;border-radius:62.4375rem;background:var(--red);color:#fff}
@@ -121,6 +146,8 @@ input,textarea{user-select:text}
 .chips{display:flex;flex-wrap:wrap;gap:0.375rem}
 .chip{min-height:2.75rem;padding:0 0.875rem;border-radius:0.75rem;border:1.5px solid var(--line);background:var(--soft);font-size:0.875rem;font-weight:800;color:var(--ink);cursor:pointer}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.whoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem}
+.whoGrid .chip{min-height:3.25rem;font-size:0.9375rem}
 .msg{margin-top:0.625rem;padding:0.625rem 0.875rem;border-radius:0.75rem;font-size:0.875rem;font-weight:700}
 .msg.ok{background:var(--green2);color:var(--green)}.msg.bad{background:var(--redSoft);color:var(--red)}
 .row{display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.75rem;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0.75rem;margin-bottom:0.375rem}
@@ -170,12 +197,20 @@ input,textarea{user-select:text}
   </header>
 
   <main class="board">
+    <div class="leftCol">
     <!-- TIMERS -->
     <section class="panel">
       <div class="pHead"><div class="pTitle"><span class="pDot"></span>Out of fridge · 3 h</div><div class="pSub" id="tSub">0 active</div></div>
       <div class="startRow"><button class="btn big start" data-a="startSheet">+ Food out of fridge</button></div>
       <div class="pBody"><div class="tGrid" id="tGrid"></div></div>
     </section>
+
+    <!-- FIFO -->
+    <section class="panel">
+      <div class="pHead"><div class="pTitle"><span class="pDot" id="fDot"></span>FIFO · in the fridge</div><div class="pSub" id="fSub">—</div><button class="fSm" data-a="fifo" style="margin-left:0.5rem">+ Register</button></div>
+      <div class="pBody" id="fList"></div>
+    </section>
+    </div>
 
     <!-- CLEANING -->
     <section class="panel">
@@ -194,6 +229,7 @@ input,textarea{user-select:text}
     <button class="nb" data-a="open" data-u="./temp.html" data-t="Cooling & reheating log">Temperature log</button>
     <button class="nb" data-a="open" data-u="./MIS.html" data-t="Mise en place">Mise en place</button>
     <button class="nb" data-a="open" data-u="./opskrifter.html" data-t="Recipe book">Recipes</button>
+    <button class="nb fifo" data-a="fifo" id="fifoBtn">FIFO</button>
     <button class="nb" data-a="more">More</button>
   </nav>
 </div>
@@ -229,6 +265,10 @@ const REPEAT_MS = 30*1000;                             // expired alarm repeats 
 const LOCS = ["Helsingør","Hillerød","Farum","Hørsholm","Vanløse","Sydhavnen","Waves","Nørrebro"];
 const PRESETS = ["Pancakes","Bacon","Pork","Sausages","Toast","Butter","Mayo","Fries","Fresh Eggs"];
 const LOCALE = "en-GB";
+/* Staff per kitchen: tap your name instead of typing. Kitchens without a list get a text field. */
+const STAFF = {
+  "Waves": ["Rythhm","Santosh","BBek","Nisan","Yamauna","Boniod","Candee"]
+};
 
 /* ===== CLEANING LISTS (copied 1:1 from cleaning-kitchen.html) ===== */
 const BASE_LIST = {
@@ -485,7 +525,7 @@ function finishModal(){
   const all=cSections().flatMap(s=>s.tasks), p=progress(), miss=all.filter(t=>!p[t.id]).length;
   modal('<div class="mHead"><div class="mTitle">'+(miss?'End of day – '+miss+' missing':'All cleaning done')+'</div><button class="btn ghost" data-a="close">Back</button></div><div class="mBody">'+
     '<div class="note2">'+(miss?'The missing tasks are sent to the manager. Only do this at closing.':'Write your name to complete today.')+'</div>'+
-    '<div class="lbl">Done by</div><input class="input" id="cWho" placeholder="Your name" value="'+esc(store.get(kWho())||store.get(WHO_KEY)||"")+'">'+
+    '<div class="lbl">Done by</div>'+whoField("cWho")+''+
     '<div style="margin-top:1rem"><button class="btn big" data-a="cSend">'+(miss?'Send missing ('+miss+')':'Complete day')+'</button></div></div>');
 }
 async function sendCompleteMail(who){
@@ -504,7 +544,7 @@ async function sendCompleteMail(who){
 }
 function sendCleaning(){
   const who=$("cWho").value.trim(), loc=cleanLoc();
-  if(!who){ $("cWho").focus(); return; }
+  if(!who){ whoMissing("cWho"); return; }
   closeModal();
   store.set(kWho(),who); store.set(WHO_KEY,who);
   const p=progress(), all=cSections().flatMap(s=>s.tasks), miss=all.filter(t=>!p[t.id]);
@@ -576,7 +616,7 @@ function openModule(url,title){
   $("vFrame").src = url + (url.startsWith("http") ? "" : sep+"loc="+encodeURIComponent(loc)+"&v="+now());
   $("viewer").classList.add("on"); renderTimers();
 }
-function closeViewer(){ $("viewer").classList.remove("on"); $("vFrame").src="about:blank"; renderCleaning(); }
+function closeViewer(){ $("viewer").classList.remove("on"); $("vFrame").src="about:blank"; renderCleaning(); setTimeout(fCheck,300); }
 const opt=(cls,a,u,t,title,sub)=>'<button class="opt '+cls+'" data-a="'+a+'"'+(u?' data-u="'+u+'" data-t="'+esc(t)+'"':'')+'><b>'+title+'</b><span>'+sub+'</span></button>';
 function reportsModal(){
   modal('<div class="mHead"><div class="mTitle">Report</div><button class="btn ghost" data-a="close">Close</button></div><div class="mBody"><div class="opts">'+
@@ -604,6 +644,131 @@ function locModal(forced){
     LOCS.map(l=>'<button class="opt'+(l===cur?' sel':'')+'" data-a="pickLoc" data-v="'+esc(l)+'"><b>'+esc(l)+'</b></button>').join("")+'</div></div>');
 }
 
+
+/* ===== FIFO – date tracking of own production =====
+   Registered on THIS tablet only (localStorage). Shelf life in days from the production
+   day: made Fri 18 with 3 days -> discard Mon 21. On the discard day a popup appears;
+   whoever closes it must write their name, so it is clear who confirmed it.
+   Shelf life = Café Kaiser's own egenkontrol. Adjust the numbers here if the kitchen
+   managers decide otherwise. */
+const FIFO_KEY = "kaiser_fifo_v1";            // + "_" + location
+const FIFO_LOG_DAYS = 30;
+const FIFO_ITEMS = [
+  // [name, days, group]
+  ["Cut tenderloin steaks",2,"Meat"],["Cut steak",2,"Meat"],
+  ["Chicken salad",3,"Salads"],["Tuna mousse",3,"Salads"],
+  ["Garlic mayo",4,"Homemade mayo & dressing"],["Chili mayo",4,"Homemade mayo & dressing"],["Lemon/dill mayo",4,"Homemade mayo & dressing"],
+  ["Remoulade",4,"Homemade mayo & dressing"],["1000 island",4,"Homemade mayo & dressing"],["Curry dressing",4,"Homemade mayo & dressing"],
+  ["Truffle mayo",4,"Homemade mayo & dressing"],["Signature dressing",4,"Homemade mayo & dressing"],["Caesar dressing",4,"Homemade mayo & dressing"],
+  ["Sauce tatar",4,"Homemade mayo & dressing"],["Honey mustard vinaigrette",4,"Homemade mayo & dressing"],["Goma dressing",4,"Homemade mayo & dressing"],
+  ["Pesto",4,"Sauces"],["Parsley sauce",4,"Sauces"],["Pepper sauce",3,"Sauces"],["Pork belly onions",3,"Sauces"],["Soft onions",3,"Sauces"],["Salsa",3,"Sauces"],["Guacamole",2,"Sauces"],
+  ["Pickled cucumbers",5,"Pickled"],["Pickled red onions",5,"Pickled"],["Pickled beetroot",5,"Pickled"],
+  ["Chia yoghurt",4,"Breakfast"],["Blueberry yoghurt",3,"Breakfast"],["Mango purée",4,"Breakfast"],["Mango/passion purée",4,"Breakfast"],
+  ["Raspberry jam",14,"Breakfast"],["Granola",14,"Breakfast"],
+  ["Koldskål",2,"Dessert"],["Chocolate mousse",2,"Dessert"],["Forest berry",4,"Dessert"],["Vanilla cream",3,"Dessert"],["Chocolate sauce",7,"Dessert"],
+  ["Croutons",7,"Prep"],["Boiled eggs",3,"Prep"],["Cooked chicken",3,"Prep"],["Cut vegetables",2,"Prep"],["Opened sauce / product",3,"Prep"]
+];
+const fKey = () => FIFO_KEY+"_"+(getLoc()||"none");
+const fLoad = () => { const a=parse(store.get(fKey())); return Array.isArray(a)?a:[]; };
+const fSave = a => store.set(fKey(), JSON.stringify(a));
+function isoAdd(iso,n){ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+const dm = iso => { const [y,m,d]=iso.split("-"); return d+"/"+m; };
+const wd = iso => new Date(iso+"T12:00:00").toLocaleDateString(LOCALE,{weekday:"short"});
+function fPrune(a){ const lim=isoAdd(isoToday(),-FIFO_LOG_DAYS); return a.filter(b=>b.status==="active"||(b.closedDay||"")>=lim); }
+const fActive = () => fLoad().filter(b=>b.status==="active").sort((a,b)=>a.exp<b.exp?-1:a.exp>b.exp?1:a.made-b.made);
+const fDue = () => fActive().filter(b=>b.exp<=isoToday());
+function fState(b){ const t=isoToday(); return b.exp<=t?"due":(b.exp===isoAdd(t,1)?"soon":""); }
+function fWhen(b){ const t=isoToday(); if(b.exp<t) return "OVERDUE since "+wd(b.exp)+" "+dm(b.exp); if(b.exp===t) return "Discard today"; if(b.exp===isoAdd(t,1)) return "Discard tomorrow"; return "Discard "+wd(b.exp)+" "+dm(b.exp); }
+
+function fifoModal(){
+  const act=fActive();
+  const groups=[]; FIFO_ITEMS.forEach(([n,d,g])=>{ let x=groups.find(y=>y[0]===g); if(!x) groups.push(x=[g,[]]); x[1].push([n,d]); });
+  modal('<div class="mHead"><div class="mTitle">FIFO – in the fridge</div><button class="btn ghost" data-a="fLog">Log</button><button class="btn ghost" data-a="close">Close</button></div><div class="mBody">'+
+    (getLoc()?'':'<div class="empty">Select the location first.</div>')+
+    '<div class="fGrpT" style="margin-top:0">In the fridge now ('+act.length+')</div>'+
+    (act.length?act.map(b=>'<div class="fRow '+fState(b)+'"><div class="fx"><b>'+esc(b.item)+'</b><span>Made '+wd(b.madeDay)+' '+dm(b.madeDay)+' '+hhmm(b.made)+' · '+esc(b.by)+(b.note?' · '+esc(b.note):'')+'</span></div><div class="fTag">'+fWhen(b)+'</div><button class="fSm" data-a="fClose" data-v="'+b.id+'">Out</button></div>').join("")
+      :'<div class="empty">Nothing registered.</div>')+
+    '<div class="fGrpT">Register new – tap what you just made</div>'+
+    groups.map(([g,items])=>'<div class="fGrpT">'+esc(g)+'</div><div class="fGrid">'+items.map(([n,d])=>'<button class="fItem" data-a="fPick" data-v="'+esc(n)+'" data-d="'+d+'">'+esc(n)+'<small>'+d+' day'+(d>1?'s':'')+'</small></button>').join("")+'</div>').join("")+
+    '<div class="fGrpT">Something else</div><div class="fGrid" style="grid-template-columns:2fr 1fr 1fr"><input class="input" id="fFree" placeholder="Name"><input class="input" id="fFreeD" type="number" min="1" max="30" value="3" inputmode="numeric"><button class="fItem" data-a="fPickFree">Register</button></div>'+
+    '</div>');
+}
+function fRegisterModal(item,days){
+  const t=isoToday(), exp=isoAdd(t,days);
+  modal('<div class="mHead"><div class="mTitle">'+esc(item)+'</div><button class="btn ghost" data-a="fifo">Back</button></div><div class="mBody">'+
+    '<div class="note2">Holds '+days+' day'+(days>1?'s':'')+'. Write this on the label:</div>'+
+    '<div class="fLabel">'+esc(item)+'<br>Made: '+dm(t)+'<br>Discard: '+wd(exp)+' '+dm(exp)+'</div>'+
+    '<div class="lbl">Made by</div>'+whoField("fWho")+''+
+    '<div class="lbl" style="margin-top:0.625rem">Note (optional)</div><input class="input" id="fNote" placeholder="e.g. 2 boxes, walk-in fridge">'+
+    '<div style="margin-top:1rem"><button class="btn big" data-a="fSave" data-v="'+esc(item)+'" data-d="'+days+'">Register – in the fridge</button></div></div>');
+}
+function fSaveNew(item,days){
+  const who=$("fWho").value.trim(); if(!who){ whoMissing("fWho"); return; }
+  store.set(WHO_KEY,who);
+  const t=isoToday(), a=fPrune(fLoad());
+  a.push({id:now().toString(36)+Math.random().toString(36).slice(2,6),item,days,made:now(),madeDay:t,exp:isoAdd(t,days),by:who,note:$("fNote").value.trim(),status:"active"});
+  fSave(a); closeModal(); renderFifo(); toast(item+" registered · discard "+dm(isoAdd(t,days)), true);
+}
+function fCloseModal(id,fromPopup){
+  const b=fLoad().find(x=>x.id===id); if(!b) return;
+  modal('<div class="mHead"><div class="mTitle">'+esc(b.item)+' – take out</div>'+(fromPopup?'':'<button class="btn ghost" data-a="fifo">Back</button>')+'</div><div class="mBody">'+
+    '<div class="fDue"><b>'+fWhen(b)+'</b><br>Made '+wd(b.madeDay)+' '+dm(b.madeDay)+' by '+esc(b.by)+(b.note?' · '+esc(b.note):'')+'</div>'+
+    '<div class="note2">Write your name. You confirm that it is out of the fridge.</div>'+
+    '<div class="lbl">Your name</div>'+whoField("fOutWho")+''+
+    '<div class="fBtns"><button class="btn big" data-a="fOut" data-v="'+id+'" data-r="discarded">Thrown out</button><button class="btn big ghost" data-a="fOut" data-v="'+id+'" data-r="used">Used up</button></div></div>');
+}
+function fOut(id,reason){
+  const who=$("fOutWho").value.trim(); if(!who){ whoMissing("fOutWho"); return; }
+  store.set(WHO_KEY,who);
+  const a=fLoad(), b=a.find(x=>x.id===id); if(!b) return;
+  b.status="closed"; b.reason=reason; b.closedBy=who; b.closedAt=now(); b.closedDay=isoToday(); b.late=b.exp<isoToday();
+  fSave(fPrune(a)); closeModal(); fPopShown=""; renderFifo(); fCheck();
+}
+function fLogModal(){
+  const done=fLoad().filter(b=>b.status!=="active").sort((a,b)=>b.closedAt-a.closedAt);
+  modal('<div class="mHead"><div class="mTitle">FIFO log · '+FIFO_LOG_DAYS+' days</div><button class="btn ghost" data-a="fifo">Back</button></div><div class="mBody">'+
+    (done.length?done.map(b=>'<div class="fRow'+(b.late?' due':'')+'"><div class="fx"><b>'+esc(b.item)+'</b><span>Made '+dm(b.madeDay)+' by '+esc(b.by)+' · discard '+dm(b.exp)+'</span></div><div class="fTag">'+(b.reason==="used"?"Used up":"Thrown out")+' '+dm(b.closedDay)+' '+hhmm(b.closedAt)+' · '+esc(b.closedBy)+(b.late?' · LATE':'')+'</div></div>').join(""):'<div class="empty">No entries yet.</div>')+'</div>');
+}
+function renderFifo(){
+  const due=getLoc()?fDue().length:0, n=getLoc()?fActive().length:0, b=$("fifoBtn");
+  const L=$("fList");
+  if(L){
+    const act=getLoc()?fActive():[], soon=act.filter(x=>fState(x)==="soon").length;
+    $("fSub").textContent = getLoc() ? (due?due+" out today":soon?soon+" expire tomorrow":n+" in fridge") : "—";
+    $("fSub").style.color = due?"var(--red)":soon?"var(--amber)":"";
+    $("fDot").style.background = due?"var(--red)":soon?"var(--amber)":"";
+    L.innerHTML = !getLoc() ? '<div class="empty">Select the location first.</div>' : act.length ? act.map(x=>
+      '<div class="fRow '+fState(x)+'" data-a="fClose" data-v="'+x.id+'"><div class="fx"><b>'+esc(x.item)+'</b><span>Made '+wd(x.madeDay)+' '+dm(x.madeDay)+' · '+esc(x.by)+'</span></div><div class="fTag">'+fWhen(x)+'</div></div>').join("")
+      : '<div class="empty">Nothing registered.<br>Tap + Register when you make something.</div>';
+  }
+  b.classList.toggle("due",due>0);
+  b.innerHTML = due ? 'FIFO <span class="n">'+due+' out</span>' : 'FIFO'+(n?' <span class="n" style="background:var(--green)">'+n+'</span>':'');
+}
+/* Popup: shown when something must be discarded. Repeats every 10 min until every item is confirmed. */
+let fPopShown="", fPopAt=0;
+function fCheck(){
+  if(!getLoc()) return;
+  const due=fDue(); renderFifo();
+  if(!due.length) return;
+  const sig=due.map(b=>b.id).join(",");
+  if(sig===fPopShown && now()-fPopAt<10*60*1000) return;
+  if($("ov").classList.contains("on") || $("viewer").classList.contains("on")) return;
+  fPopShown=sig; fPopAt=now(); beep(true);
+  modal('<div class="mHead"><div class="mTitle">FIFO – throw out today</div></div><div class="mBody">'+
+    '<div class="note2">Find these in the fridge. Tap each one and write your name when it is out.</div>'+
+    due.map(b=>'<div class="fDue" style="display:flex;align-items:center;gap:0.75rem"><div style="flex:1"><b>Check '+esc(b.item)+' from '+wd(b.madeDay)+' '+dm(b.madeDay)+'</b><br>'+fWhen(b)+' · made by '+esc(b.by)+(b.note?' · '+esc(b.note):'')+'</div><button class="btn" data-a="fPop" data-v="'+b.id+'">Take out</button></div>').join("")+
+    '</div>');
+}
+
+/* Name picker: hidden input keeps the id, so the save code is unchanged.
+   Nobody is preselected – the person who actually does it must tap their own name. */
+function whoField(id){
+  const list=STAFF[getLoc()];
+  if(!list||!list.length) return '<input class="input" id="'+id+'" placeholder="Your name" value="'+esc(store.get(WHO_KEY)||"")+'">';
+  return '<input type="hidden" id="'+id+'" value=""><div class="whoGrid" data-who="'+id+'">'+
+    list.map(n=>'<button class="chip" data-a="whoPick" data-v="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
+}
+function whoMissing(id){ const g=document.querySelector('[data-who="'+id+'"]'); if(g){ g.style.outline="2px solid var(--red)"; g.style.borderRadius="0.75rem"; toast("Tap your name first"); } else $(id).focus(); }
 /* ===== CLOCK & LOOP ===== */
 function tick(){
   const d=new Date();
@@ -613,7 +778,7 @@ function tick(){
 }
 let lastSec=nowSec(), lastDay=isoToday();
 function slowTick(){
-  if(isoToday()!==lastDay){ lastDay=isoToday(); cSecAuto=true; renderCleaning(); }
+  if(isoToday()!==lastDay){ lastDay=isoToday(); cSecAuto=true; renderCleaning(); renderFifo(); }
   if(nowSec()!==lastSec){ lastSec=nowSec(); cSecAuto=true; renderCleaning(); }
 }
 
@@ -622,7 +787,7 @@ const H = {
   sound:()=>{ enableAudio(); beep(false); },
   awake:()=>{ wantAwake=true; requestWake(); },
   loc:()=>locModal(false),
-  pickLoc:t=>{ store.set(LOC_KEY,t.dataset.v); closeModal(); $("locPill").textContent=t.dataset.v; cSecAuto=true; renderCleaning(); loadCatering(); },
+  pickLoc:t=>{ store.set(LOC_KEY,t.dataset.v); closeModal(); $("locPill").textContent=t.dataset.v; cSecAuto=true; renderCleaning(); loadCatering(); renderFifo(); fCheck(); },
   catering:cateringModal, reports:reportsModal, more:moreModal, supplier:supplierModal, supSend:supplierSend,
   close:closeModal, open:t=>openModule(t.dataset.u,t.dataset.t), closeViewer,
   preset:t=>addTimer(t.dataset.v), free:()=>addTimer(""),
@@ -630,19 +795,26 @@ const H = {
   alarmOk:()=>{ hideAlarm(); },
   seg:t=>{ cSec=t.dataset.v; cSecAuto=false; renderCleaning(); },
   cTask:t=>toggleTask(t.dataset.v), cSend:sendCleaning, cFinish:finishModal, startSheet,
+  fifo:fifoModal, fLog:fLogModal,
+  fPick:t=>fRegisterModal(t.dataset.v,+t.dataset.d),
+  fPickFree:()=>{ const n=$("fFree").value.trim(), d=Math.max(1,Math.min(30,parseInt($("fFreeD").value,10)||0)); if(!n){ $("fFree").focus(); return; } fRegisterModal(n,d); },
+  fSave:t=>fSaveNew(t.dataset.v,+t.dataset.d),
+  fClose:t=>fCloseModal(t.dataset.v,false), fPop:t=>fCloseModal(t.dataset.v,true),
+  fOut:t=>fOut(t.dataset.v,t.dataset.r),
+  whoPick:t=>{ const g=t.parentNode; g.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); t.classList.add("on"); g.style.outline=""; $(g.dataset.who).value=t.dataset.v; },
   chip:t=>{ t.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("on")); t.classList.add("on"); }
 };
 document.addEventListener("click",e=>{ enableAudio(); if(!wakeLock) requestWake(); const t=e.target.closest("[data-a]"); if(t&&H[t.dataset.a]) H[t.dataset.a](t); });
 document.addEventListener("touchstart",()=>enableAudio(),{passive:true});
-$("ov").addEventListener("click",e=>{ if(e.target===$("ov") && getLoc()) closeModal(); });
+$("ov").addEventListener("click",e=>{ if(e.target===$("ov") && getLoc() && !$("mod").querySelector("[data-a=fPop],[data-a=fOut]")) closeModal(); });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ requestWake(); renderCleaning(); tick(); } });
-window.addEventListener("storage",e=>{ if(e.key===TIMER_KEY) renderTimers(); if(e.key&&e.key.indexOf(CK)===0) renderCleaning(); });
+window.addEventListener("storage",e=>{ if(e.key&&e.key.indexOf(FIFO_KEY)===0) renderFifo(); if(e.key===TIMER_KEY) renderTimers(); if(e.key&&e.key.indexOf(CK)===0) renderCleaning(); });
 window.addEventListener("message",e=>{ if(e.origin===location.origin && e.data && e.data.kaiserOpen && /^\.\/[\w-]+\.html$/.test(e.data.kaiserOpen)) openModule(e.data.kaiserOpen, e.data.title||"Module"); });
 
 /* ===== INIT ===== */
 const loc0=getLoc(); $("locPill").textContent = loc0 || "Select location";
-tick(); renderCleaning(); loadCatering(); requestWake();
-setInterval(tick,1000); setInterval(slowTick,30000); setInterval(loadCatering,5*60000);
+tick(); renderCleaning(); loadCatering(); requestWake(); renderFifo(); setTimeout(fCheck,1500);
+setInterval(tick,1000); setInterval(slowTick,30000); setInterval(fCheck,60000); setInterval(loadCatering,5*60000);
 setInterval(()=>{ const d=new Date(); if(d.getHours()===4&&d.getMinutes()===0&&!$("viewer").classList.contains("on")) location.reload(); },60000);
 if(!loc0) locModal(true);
 })();
