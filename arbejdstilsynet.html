@@ -168,12 +168,12 @@ const APVB = "APV findes i baren";
 
 const DEFAULTS = [
   {loc:"Helsingør",name:"Frederik",elected:"Valgt af personalet i Facebook-personalegruppen",electedDate:"2026-09-04",proof:"Facebook-personalegruppen, fredag 4/9-2026",invites:"",course:"Gennemført",courseDate:"",courseNote:"Har fået kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:APVB,note:""},
-  {loc:"Hillerød",name:"Josefine",elected:"Anonym afstemning i Facebook-personalegruppen",electedDate:"2026-10-26",proof:"Anonym afstemning i Facebook-personalegruppen 26/10-2026",invites:"2026-10-25 – Valg udskrevet på personalemøde (Josefine stillede op)",course:"Tilmeldt",courseDate:"",courseNote:"Tilmeldt AMR-kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:APVB,note:""},
+  {loc:"Hillerød",name:"Josefine",elected:"Anonym afstemning i Facebook-personalegruppen",electedDate:"2026-10-26",proof:"Anonym afstemning i Facebook-personalegruppen 26/10-2026",invites:"2026-10-25 – Valg udskrevet på personalemøde (Josefine stillede op)",course:"Gennemført",courseDate:"2026-12-15",courseNote:"Bestået kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:APVB,note:""},
   {loc:"Farum",name:"Mikkel",elected:"Valgt af medarbejderne",electedDate:"2026-11-18",proof:"Valgt af medarbejderne 18/11-2026",invites:"",course:"Skal tilmeldes",courseDate:"",courseNote:"",discussion:"",apvDate:"",apvSigned:false,apvLink:APVB,note:"Afløser Pietro (valgt 5/9-2024)"},
   {loc:"Hørsholm",name:"Gaurav Khatiwada",elected:"Valgt af personalet i Facebook-personalegruppen (Yusuf Celik og Gaurav stillede op)",electedDate:"2026-09-17",proof:"Facebook-personalegruppen 17/9-2026",invites:"2026-10-01 – Valg udskrevet",course:"Gennemført",courseDate:"2026-10-20",courseNote:"Bestået kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:APVB,note:""},
   {loc:"Vanløse",name:"Alberte",elected:"Valgt af personalet i Facebook-personalegruppen (Vira og Alberte stillede op 10/8-2026)",electedDate:"2026-10-31",proof:"Facebook-personalegruppen 31/10-2026",invites:"2026-08-10 – Vira og Alberte stillede op til valg",course:"Tilmeldt",courseDate:"",courseNote:"Tilmeldt AMR-kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:"",note:""},
-  {loc:"Enghave Brygge",name:"Laura",elected:"Valgt af personalet i Facebook-gruppen (Laura og Bianca stillede op)",electedDate:"2026-10-24",proof:"Facebook-gruppen 24/10-2026",invites:"2026-10-01 – Valg udskrevet",course:"Gennemført",courseDate:"2026-11-16",courseNote:"Bestået kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:"",note:""},
-  {loc:"Waves",name:"",elected:"",electedDate:"",proof:"",invites:"",course:"Ikke tilmeldt",courseDate:"",courseNote:"",discussion:"",apvDate:"",apvSigned:false,apvLink:"",note:""}
+  {loc:"Enghave Brygge",name:"Laura",elected:"Valgt af personalet i Facebook-gruppen (Laura og Bianca stillede op)",electedDate:"2026-10-24",proof:"Facebook-gruppen 24/10-2026",invites:"2026-10-01 – Valg udskrevet",course:"Gennemført",courseDate:"2026-11-27",courseNote:"Bestået kursus",discussion:"",apvDate:"",apvSigned:false,apvLink:"",note:""},
+  {loc:"Waves",name:"Nikiti",elected:"Valgt ved afstemning i Facebook-personalegruppen",electedDate:"2026-12-22",proof:"Afstemning i Facebook-personalegruppen",invites:"",course:"Tilmeldt",courseDate:"",courseNote:"Tilmeldt AMR-kursus – skal gennemføres",discussion:"",apvDate:"",apvSigned:false,apvLink:"",note:""}
 ];
 
 /* Tjekliste. v = skal verificeres i originalkilde (se fanen Tilsynsdag). */
@@ -237,7 +237,16 @@ const norm = l => ALIAS[l] || l;
 const uid = () => "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ===== DATA ===== */
-let amr = (()=>{ let r=parse(store.get(KEY_AMR)); if(!Array.isArray(r)) r=[]; DEFAULTS.forEach(d=>{ if(!r.some(x=>x.loc===d.loc)) r.push(clone(d)); }); return r; })();
+/* One-time updates pushed from HQ. Each id runs once per device, on top of what is saved there. */
+const PATCHES = [
+  {id:"2026-12-22-hil", loc:"Hillerød", set:{course:"Gennemført",courseDate:"2026-12-15",courseNote:"Bestået kursus"}},
+  {id:"2026-12-22-wav", loc:"Waves", set:{name:"Nikiti",elected:"Valgt ved afstemning i Facebook-personalegruppen",electedDate:"2026-12-22",proof:"Afstemning i Facebook-personalegruppen",course:"Tilmeldt",courseNote:"Tilmeldt AMR-kursus – skal gennemføres"}}
+];
+let amr = (()=>{ let r=parse(store.get(KEY_AMR)); if(!Array.isArray(r)) r=[]; DEFAULTS.forEach(d=>{ if(!r.some(x=>x.loc===d.loc)) r.push(clone(d)); });
+  const done=parse(store.get(KEY_AMR+".patches"))||[]; let ch=false;
+  PATCHES.forEach(p=>{ if(done.includes(p.id)) return; const x=r.find(y=>y.loc===p.loc); if(x){ Object.assign(x,p.set); ch=true; } done.push(p.id); });
+  if(ch) store.set(KEY_AMR,JSON.stringify(r)); store.set(KEY_AMR+".patches",JSON.stringify(done));
+  return r; })();
 let chk = parse(store.get(KEY_CHK)) || {};
 let sds = parse(store.get(KEY_SDS)) || [];
 let folders = parse(store.get(KEY_FLD)); if(!Array.isArray(folders)) folders = clone(FOLDERS_DEFAULT);
