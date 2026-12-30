@@ -68,7 +68,8 @@ button,input,select,textarea{font-family:inherit}
 .seg button .dot{width:0.5625rem;height:0.5625rem;border-radius:50%}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(24,32,29,.12)}
 .seg button[data-v="Høj"].on{background:var(--red);color:#fff}
-.seg button.on .dot{background:#fff!important}
+.seg button[data-v="Høj"].on .dot{background:#fff!important}
+.mailAlt{display:block;text-align:center;margin-top:0.75rem;padding:0.75rem;font-weight:800;color:var(--ink)}
 
 .input{width:100%;min-height:3rem;border-radius:0.75rem;border:1.5px solid var(--line);background:#f7f8f6;padding:0 0.875rem;font-size:1rem;font-weight:700;color:var(--ink);outline:none}
 .textarea{width:100%;min-height:9rem;border-radius:0.875rem;border:1.5px solid var(--line);background:#f7f8f6;padding:0.75rem 0.875rem;font-size:1.0625rem;font-weight:500;line-height:1.5;color:var(--ink);outline:none;resize:vertical}
@@ -190,6 +191,7 @@ iframe.hiddenFrame{display:none}
         <div class="status hidden" id="statusBox"></div>
         <div class="summary" id="summary"></div>
         <button class="btn" id="submitBtn" type="submit">Send feedback</button>
+        <a class="mailAlt hidden" id="mailAlt" href="#">Send som almindelig mail i stedet</a>
       </div>
     </section>
   </form>
@@ -338,13 +340,52 @@ iframe.hiddenFrame{display:none}
   messageField.addEventListener("input", () => { $("fMsg").classList.remove("err"); saveDraft(); updateSummary(); });
   nameField.addEventListener("input", () => store.set(NAME_KEY, nameField.value));
 
+  /* Sender i baggrunden, så siden aldrig kan hænge: svar, fejl eller timeout giver altid besked */
+  const SEND_URL = "https://formsubmit.co/ajax/Stefan@cafekaiser.dk";
+  const SEND_TIMEOUT = 20000;
+  let sending = false;
+  function sendFailed(msg){
+    clearTimeout(statusTimer);
+    $("statusBox").textContent = msg; $("statusBox").classList.remove("hidden");
+    $("mailAlt").href = "mailto:Stefan@cafekaiser.dk?subject=" + encodeURIComponent(subjectField.value) + "&body=" + encodeURIComponent(payloadField.value);
+    $("mailAlt").classList.remove("hidden");
+    submitBtn.textContent = "Prøv igen";
+  }
+  async function sendFeedback(){
+    if (sending) return;
+    sending = true;
+    submitBtn.disabled = true; submitBtn.textContent = "Sender…";
+    clearTimeout(statusTimer);
+    $("statusBox").classList.add("hidden"); $("mailAlt").classList.add("hidden");
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), SEND_TIMEOUT);
+    try {
+      const res = await fetch(SEND_URL, {
+        method: "POST", signal: ctl.signal,
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ _subject: subjectField.value, _template: "box", _captcha: "false", Feedback: payloadField.value })
+      });
+      const data = await res.json();
+      if (!res.ok || String(data.success) !== "true") throw new Error("rejected");
+      store.del(DRAFT_KEY); store.del("kaiser_idehub_sent_pending");
+      $("ideaForm").classList.add("hidden"); $("thanksWrap").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    } catch (err) {
+      sendFailed(err.name === "AbortError"
+        ? "Vi fik intet svar, så beskeden er måske ikke sendt. Din tekst er gemt."
+        : "Beskeden blev ikke sendt. Din tekst er gemt. Tjek nettet, og prøv igen.");
+    } finally {
+      clearTimeout(timer); sending = false; submitBtn.disabled = false;
+    }
+  }
+
   $("ideaForm").addEventListener("submit", e => {
+    e.preventDefault();
     const missLoc = !locationField.value, missType = !typeField.value, missMsg = !messageField.value.trim();
     $("locWrap").classList.toggle("err", missLoc);
     $("fType").classList.toggle("err", missType);
     $("fMsg").classList.toggle("err", missMsg);
     if (missLoc || missType || missMsg){
-      e.preventDefault();
       const m = []; if (missLoc) m.push("café"); if (missType) m.push("type"); if (missMsg) m.push("besked");
       showErr("Mangler: " + m.join(", ") + ".");
       return;
@@ -352,9 +393,7 @@ iframe.hiddenFrame{display:none}
     if (!priorityField.value) setPrio("Normal");
     updateSubject();
     payloadField.value = buildPayload();
-    store.set("kaiser_idehub_sent_pending", "1");   // kladden slettes først, når afsendelsen er gået igennem
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Sender…";
+    sendFeedback();   // kladden slettes først, når afsendelsen er bekræftet
   });
   const payloadField = $("payloadField");
 
